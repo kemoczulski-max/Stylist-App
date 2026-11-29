@@ -1,5 +1,1782 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F3F7F7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Closet"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="build" content="202611290410"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Closet Stylist</title>
-<style>body{font:18px/1.5 -apple-system,system-ui,sans-serif;margin:0;padding:24px;background:#f3f7f8;color:#12303f}a{color:#12303f;font-weight:600}</style></head>
-<body><h1>Closet Stylist</h1><p>Private wardrobe app. Not ready yet.</p><p><a href="spike/">Open the spike test page</a></p></body></html>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+/* Refined System App: tokens from DESIGN.md. Phone-first, bottom tabs; sidebar at 700px+. Type scale: 34/28/22/17/15/13 only. */
+:root{
+  --surface:#F3F7F7; --raised:#FFFFFF; --hair:#D5E1E3; --tile:#B3C5CC;
+  --text:#0F3D56; --muted:#3E5A6B; --primary:#0F3D56; --on-primary:#FFFFFF;
+  --secondary:#DDF1EE; --accent:#7FCCC2; --on-accent:#0F3D56; --focus:#0F3D56;
+  --bar:rgba(243,247,247,.86); --on-bar:#3E5A6B; --success:#419159; --warning:#9A6A00;
+  --f:"Hanken Grotesk",system-ui,sans-serif;
+  --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:32px; --r-ctl:10px; --r-tile:12px; --r-sheet:20px;
+  --ease:cubic-bezier(.2,.8,.2,1); --side:220px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --surface:#0B2A3C; --raised:#12374B; --hair:#1F4A5F; --text:#E6F2F0; --muted:#A9C6CC;
+  --primary:#7FCCC2; --on-primary:#0B2A3C; --secondary:#1F4A5F; --focus:#7FCCC2;
+  --bar:rgba(11,42,60,.86); --on-bar:#A9C6CC; --success:#8CC084; --warning:#E3B341; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --surface:#0B2A3C; --raised:#12374B; --hair:#1F4A5F; --text:#E6F2F0; --muted:#A9C6CC;
+  --primary:#7FCCC2; --on-primary:#0B2A3C; --secondary:#1F4A5F; --focus:#7FCCC2;
+  --bar:rgba(11,42,60,.86); --on-bar:#A9C6CC; --success:#8CC084; --warning:#E3B341; color-scheme:dark}
+body{background:var(--surface);color:var(--text);font:400 17px/24px var(--f);font-variant-numeric:tabular-nums;
+  padding-block:var(--s4);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{max-width:720px;margin:0 auto;display:grid;gap:var(--s4);min-width:0}
+.stack{display:grid;gap:var(--s3);min-width:0}
+h1,h2,h3{font-family:var(--f);font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:41px;letter-spacing:-.02em} h2{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+.muted{color:var(--muted)}
+.label{font-weight:600;font-size:17px;line-height:24px}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;min-width:0}
+.between{justify-content:space-between}
+button,.btn{min-height:44px;padding:0 20px;border:0;background:var(--primary);color:var(--on-primary);
+  border-radius:var(--r-ctl);font-family:var(--f);font-weight:600;font-size:17px;line-height:24px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:var(--s2);
+  transition:transform .1s var(--ease),opacity .2s var(--ease)}
+button:active,.btn:active{transform:scale(.98)}
+button.secondary,.btn.secondary{background:var(--secondary);color:var(--text)}
+button.link{background:transparent;color:var(--text);padding:0 var(--s2);text-decoration:underline;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=search],input[type=number],select,textarea{font:inherit;color:var(--text);background:var(--raised);
+  border:1px solid var(--hair);border-radius:var(--r-ctl);min-height:44px;padding:0 var(--s3);min-width:0;max-width:100%;box-sizing:border-box}
+::placeholder{color:var(--muted);opacity:.75}
+textarea{padding:var(--s2) var(--s3);min-height:88px;width:100%;resize:vertical}
+input[type=text],input[type=search]{width:100%}
+label.check{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--primary)}
+.chip{min-height:44px;padding:0 var(--s3);border:0;box-shadow:inset 0 0 0 1px var(--hair);background:var(--raised);color:var(--text);border-radius:var(--r-ctl);
+  font-family:var(--f);font-weight:600;font-size:17px;display:inline-flex;align-items:center;gap:var(--s2);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.sw{width:14px;height:14px;border:1px solid var(--text);border-radius:3px;display:inline-block;flex:none}
+.notice{padding:var(--s3);background:var(--raised);border-radius:var(--r-ctl);display:grid;gap:var(--s2);justify-items:start}
+.err{color:var(--text);display:flex;gap:var(--s2);align-items:flex-start;font-size:15px;line-height:20px}
+.err svg{flex:none;margin-top:2px}
+.mat{padding:0}
+.skeleton{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.skeleton i{display:block;aspect-ratio:1/1;background:var(--tile);border-radius:var(--r-tile);opacity:.55}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+@media (min-width:640px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tile{display:block;min-width:0;color:inherit;text-decoration:none;text-align:left;background:none;border:0;padding:0;min-height:0;font:inherit;position:relative;cursor:pointer;border-radius:var(--r-tile)}
+.cell{aspect-ratio:1/1;background:var(--tile);position:relative;min-width:0;min-height:0;overflow:hidden;display:grid;place-items:center;border-radius:var(--r-tile)}
+.cell img{display:block;width:100%;height:100%;object-fit:contain;padding:10%;box-sizing:border-box;filter:drop-shadow(0 2px 6px rgba(15,61,86,.2))}
+.cell .ini{font-weight:700;font-size:22px;line-height:28px;color:#0F3D56;opacity:.8}
+.cell .stat{position:absolute;left:0;right:0;bottom:0;background:rgba(15,61,86,.85);color:#fff;font-size:13px;line-height:18px;font-weight:600;padding:2px var(--s1);text-align:center}
+.cell .check{position:absolute;top:var(--s1);right:var(--s1);width:26px;height:26px;background:var(--accent);color:var(--on-accent);border-radius:8px;display:grid;place-items:center;font-weight:700}
+.tile[aria-pressed="true"] .cell{outline:3px solid var(--focus);outline-offset:-3px}
+.tile .nm{display:block;font-size:15px;line-height:20px;margin-top:var(--s1);overflow-wrap:anywhere}
+.badge{display:inline-block;margin-top:2px;padding:0 var(--s2);background:var(--warning);color:#fff;font-weight:600;font-size:15px;line-height:20px;border-radius:6px}
+:root[data-theme="dark"] .badge{color:#0B2A3C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .badge{color:#0B2A3C}}
+.seg{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.seg button{flex:1 1 auto;padding:0 var(--s3);background:var(--raised);color:var(--text);box-shadow:inset 0 0 0 1px var(--hair);min-width:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.field{display:grid;gap:var(--s1);min-width:0}
+.field>.label{font-size:15px;line-height:20px;color:var(--muted)}
+.rule{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) var(--s3);background:var(--raised);border-radius:var(--r-ctl)}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
+.photos .cell img{padding:6%}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--text);color:var(--surface);padding:var(--s2) var(--s3);border-radius:var(--r-ctl);font-weight:600;z-index:20;display:flex;gap:var(--s2);align-items:center}
+.toast button.link{color:var(--surface);min-height:32px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--hair);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1);padding:var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom,0px));z-index:10}
+.tabs a{min-height:44px;display:grid;place-items:center;color:var(--on-bar);text-decoration:none;font-weight:600;font-size:17px;border-radius:var(--r-ctl);transition:background .2s var(--ease)}
+.tabs a[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
+.tabs a:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.spacer{height:88px}
+.counts{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4)}
+.counts div{min-width:0}
+.counts b{display:block;font-weight:700;font-size:28px;line-height:34px;letter-spacing:-.02em}
+.audit-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--s3);align-items:start;padding:var(--s2) 0;border-bottom:1px solid var(--hair)}
+.audit-row .tile{width:64px}
+.audit-row .cell .ini{font-size:17px;line-height:24px}
+.audit-row a{overflow-wrap:anywhere}
+button.pill{background:transparent;color:var(--text);font-family:var(--f);font-weight:400;min-height:44px;cursor:pointer}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.collage{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);max-width:420px}
+.collage .sv,.collage .sh{display:none}
+.collage .cell{animation:up .3s var(--ease) both}
+.collage .cell:nth-child(2){animation-delay:.06s}.collage .cell:nth-child(3){animation-delay:.12s}.collage .cell:nth-child(4){animation-delay:.18s}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.outfit{display:grid;gap:var(--s2);min-width:0}
+.outfit h3{font-size:17px;line-height:24px;font-weight:600;margin:var(--s2) 0 0}
+.why{font-size:17px;line-height:24px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.pill{background:var(--raised);box-shadow:inset 0 0 0 1px var(--hair);border-radius:var(--r-ctl);padding:var(--s1) var(--s2);font-size:15px;line-height:20px}
+.dim{opacity:.45;pointer-events:none}
+.scrim{position:fixed;inset:0;background:rgba(11,42,60,.4);z-index:30;animation:fade .2s var(--ease)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--raised);border-radius:var(--r-sheet) var(--r-sheet) 0 0;z-index:31;animation:slide .3s var(--ease);
+  padding:var(--s4) max(16px,env(safe-area-inset-left,0px)) calc(var(--s4) + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.sheet .in{max-width:720px;margin:0 auto;display:grid;gap:var(--s3)}
+@keyframes fade{from{opacity:0}}
+@keyframes slide{from{transform:translateY(24px);opacity:0}}
+.status{font-size:15px;line-height:20px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+hr{border:0;border-top:1px solid var(--hair);margin:0}
+@media (min-width:700px){
+  body:has(.tabs){padding-left:calc(var(--side) + 24px)}
+  .tabs{top:0;right:auto;bottom:auto;width:var(--side);grid-template-columns:1fr;align-content:start;gap:var(--s1);padding:var(--s5) var(--s3);border-top:0;border-right:1px solid var(--hair)}
+  .tabs a{place-items:center start;padding:0 var(--s3)}
+  .spacer{display:none}
+  .toast{bottom:var(--s4)}
+  .sheet{left:var(--side)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div id="app" aria-busy="true"></div>
+<div id="toast" class="sr" aria-live="polite"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="rules.js"></script>
+<script src="platform.js"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.ClosetRules;
+  var LOAD_TIMEOUT_MS = 10000;
+  var COLOR_HEX = { black: '#111111', white: '#FFFFFF', grey: '#8A8F94', navy: '#1B2A4A', blue: '#3E6FC4', 'light-blue': '#A9C8E8', brown: '#6B4A2F',
+    tan: '#C9A67A', cream: '#F1E7D0', stone: '#D9D3C5',olive: '#6B6B2F', green: '#3F7A4A', red: '#B3261E', burgundy: '#6D1A2B', pink: '#E7A3B5', purple: '#6B4A8A',
+    yellow: '#E8C440', orange: '#D9742B', denim: '#4A6A8F', pattern: 'repeating-linear-gradient(45deg,#14202B 0 3px,#fff 3px 6px)' };
+  var FORMALITY = ['Lounge', 'Casual', 'Smart casual', 'Business', 'Formal'];
+  var SEASON_LABEL = { spring: 'Spring', summer: 'Summer', fall: 'Fall', winter: 'Winter' };
+
+  // ---- state ---------------------------------------------------------------------------
+  var App = { uid: null, db: null, assets: null, sample: null, mcp: null, canReadLinks: false, canScreenshot: false, canSeeImages: false, wardrobe: undefined, states: {}, unsubs: [], timer: null, slow: false,
+    seeding: false, seedDone: false, seedError: false, signedOut: false };
+  var UI = { filter: { q: '', categoryId: '', showArchived: false }, editor: null, quick: null, toast: null, today: null, sheet: null, focusId: '', openerId: '', hintShown: false };
+  var uploadChain = Promise.resolve();
+
+  // ---- DOM helpers: all strings go in as text nodes (K8) -----------------------------------
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    }
+    (function add(list) {
+      for (var i = 0; i < list.length; i++) {
+        var kid = list[i];
+        if (kid == null || kid === false) continue;
+        if (Array.isArray(kid)) add(kid);
+        else el.appendChild(typeof kid === 'string' || typeof kid === 'number' ? document.createTextNode(String(kid)) : kid);
+      }
+    })(Array.prototype.slice.call(arguments, 2));
+    return el;
+  }
+  var lastAnnounce = '';
+  function announce(msg) { if (msg !== lastAnnounce) { lastAnnounce = msg; document.getElementById('live').textContent = msg; } }
+  var toastTimer = null;
+  function toast(msg, action) {   // action: {label, fn} adds an Undo-style button and keeps the toast up longer
+    UI.toast = { msg: msg, action: action || null }; render(); document.getElementById('toast').textContent = msg;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { UI.toast = null; document.getElementById('toast').textContent = ''; render(); }, action ? 7000 : 3000);
+  }
+  function errIcon() {  // innerHTML-free: an SVG built from nodes
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', '18'); svg.setAttribute('height', '18'); svg.setAttribute('viewBox', '0 0 18 18'); svg.setAttribute('aria-hidden', 'true');
+    var c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', '9'); c.setAttribute('cy', '9'); c.setAttribute('r', '8'); c.setAttribute('fill', 'none'); c.setAttribute('stroke', 'var(--primary)'); c.setAttribute('stroke-width', '2');
+    var p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M5 5l8 8M13 5l-8 8'); p.setAttribute('stroke', 'var(--primary)'); p.setAttribute('stroke-width', '2');
+    svg.appendChild(c); svg.appendChild(p); return svg;
+  }
+  function errorLine(msg) { return h('p', { class: 'err', role: 'alert' }, errIcon(), h('span', null, msg)); }
+  function uid8() { return R.newId(); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* optional */ } }
+  function closetNow() { return R.closetFromStates(App.states); }
+  function adapter() { return R.dbAdapter(App.db, App.assets, R.closetBase(App.uid)); }
+  function runOps(ops) { return R.runOps(ops, adapter()); }
+
+  // ---- routes (plain #name only) -----------------------------------------------------------
+  function route() {
+    var hs = String(location.hash || '').replace(/^#/, '');
+    if (hs === 'quick-add') return { name: 'quick-add' };
+    if (hs === 'new') return { name: 'new' };
+    if (hs === 'today') return { name: 'today' };
+    if (hs === 'import') return { name: 'import' };
+    if (hs === 'saved') return { name: 'saved' };
+    if (hs === 'audit') return { name: 'audit' };
+    if (hs === 'insights') return { name: 'insights' };
+    if (hs === 'week') return { name: 'week' };
+    if (hs === 'trip') return { name: 'trip' };
+    if (hs === 'check') return { name: 'check' };
+    if (hs === 'add-link') return { name: 'add-link' };
+    if (hs === 'closet') return { name: 'closet' };
+    var m = /^item-(.+)$/.exec(hs);
+    if (m) return { name: 'item', id: m[1] };
+    return { name: 'home' };   // landing: Today once a bottom and shoes exist, otherwise the Closet (G3)
+  }
+  function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+  window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); });
+
+  // ---- subscriptions (K6) ---------------------------------------------------------------------
+  function setState(name, state) { App.states[name] = state; afterUpdate(); }
+  function unsubscribeAll() { App.unsubs.forEach(function (u) { try { u(); } catch (e) { /* idempotent */ } }); App.unsubs = []; clearTimeout(App.timer); }
+  function subscribe() {
+    unsubscribeAll();
+    App.states = {}; App.slow = false; App.seeding = false; App.seedDone = false; App.seedError = false;
+    var base = R.closetBase(App.uid);
+    var fail = function (name) { return function (e) { setState(name, { fromCache: false, error: e || { code: 'unavailable' }, data: null, docs: [] }); }; };
+    App.unsubs.push(App.db.doc(base).onSnapshot(function (snap) {
+      setState('meta', { fromCache: snap.metadata.fromCache, error: null, data: snap.exists ? snap.data() : null });
+    }, fail('meta')));
+    ['categories', 'items', 'sets', 'outfits'].forEach(function (name) {
+      App.unsubs.push(App.db.collection(base + '/' + name).onSnapshot(function (snap) {
+        setState(name, { fromCache: snap.metadata.fromCache, error: null,
+          docs: snap.docs.map(function (d) { return Object.assign({}, d.data(), { id: d.id }); }) });
+      }, fail(name)));
+    });
+    App.timer = setTimeout(function () { if (!R.snapshotStatus(App.states).settled) { App.slow = true; render(); } }, LOAD_TIMEOUT_MS);
+    render();
+  }
+  function afterUpdate() {
+    if (R.snapshotStatus(App.states).settled) { clearTimeout(App.timer); App.slow = false; }
+    maybeSeed(); render();
+  }
+  function maybeSeed() {   // D7, K6: only from live meta + categories, once per subscription
+    if (App.seeding || App.seedDone || App.seedError) return;
+    var ops = R.seedPlan(App.states, Date.now());
+    if (!ops.length) return;
+    App.seeding = true;
+    runOps(ops).then(function () { App.seeding = false; App.seedDone = true; render(); },
+      function () { App.seeding = false; App.seedError = true; render(); });
+  }
+
+  // ---- photo pipeline (D5, D12, G4) ----------------------------------------------------------------
+  function decode(file) {
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(file); });
+  }
+  function scaleToCanvas(bmp, max) {   // longest side <= max, never upscaled
+    var s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return c;
+  }
+  function hasAlpha(c) {   // any non-opaque pixel: a background-removed cutout must keep its transparency
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    for (var i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
+    return false;
+  }
+  // Keep the garment, drop specks, crop to it with an even margin. Returns a canvas (the same one when nothing changed), or null.
+  function tidyCutout(c) {
+    var g = c.getContext('2d'), px = g.getImageData(0, 0, c.width, c.height), r = R.isolateSubject(px.data, c.width, c.height);
+    if (!r) return { canvas: c, dropped: 0 };
+    g.putImageData(px, 0, 0);
+    var out = document.createElement('canvas'); out.width = r.box.w; out.height = r.box.h;
+    out.getContext('2d').drawImage(c, r.box.x, r.box.y, r.box.w, r.box.h, 0, 0, r.box.w, r.box.h);
+    return { canvas: out, dropped: r.dropped };
+  }
+  function encode(c, type, quality) {
+    return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error('encode')); }, type, quality); });
+  }
+  // Opaque photos: JPEG (D5). Cutouts with transparency: WebP, falling back to PNG when the browser can't encode WebP (I6).
+  async function encodePair(bmp) {
+    var cf = scaleToCanvas(bmp, 1600), ct = scaleToCanvas(bmp, 320), alpha = hasAlpha(ct);
+    if (!alpha) return { full: await encode(cf, 'image/jpeg', 0.85), thumb: await encode(ct, 'image/jpeg', 0.8) };
+    var f = await encode(cf, 'image/webp', 0.85), t = await encode(ct, 'image/webp', 0.8);
+    if (f.type !== 'image/webp') { f = await encode(cf, 'image/png'); t = await encode(ct, 'image/png'); }
+    return { full: f, thumb: t };
+  }
+  // Decode, downscale and upload one photo as full + thumb. Resolves {full, thumb, thumbBlob} (asset ids).
+  // Rejects with {undecodable:true} when the file is not an image, else the upload error. A half-done pair is removed.
+  async function uploadBlob(file) {
+    var bmp;
+    try { bmp = await decode(file); } catch (e) { throw { undecodable: true }; }
+    var uf = null;
+    try {
+      if (!App.assets) throw { code: 'capability_disabled' };
+      var pair = await encodePair(bmp);
+      uf = await App.assets.upload(pair.full);
+      var ut = await App.assets.upload(pair.thumb);
+      return { full: uf.id, thumb: ut.id, thumbBlob: pair.thumb };
+    } catch (e) {
+      if (uf && App.assets) { try { await App.assets.delete(uf.id); } catch (e2) { /* orphan: Clean up storage */ } }
+      throw e;
+    } finally { if (bmp && bmp.close) bmp.close(); }
+  }
+  // rec: {file, status: uploading|done|failed, error, full, thumb, preview, fresh}. Uploads run one at a time.
+  function processPhoto(rec) {
+    rec.status = 'uploading'; rec.error = ''; render();
+    var p = uploadChain.then(async function () {
+      try {
+        var up = await uploadBlob(rec.file);
+        rec.full = up.full; rec.thumb = up.thumb; rec.preview = URL.createObjectURL(up.thumbBlob); rec.status = 'done'; rec.fresh = true;
+      } catch (e) {
+        rec.status = 'failed';
+        if (e && e.undecodable) { rec.error = "Couldn't read this photo."; rec.noRetry = true; }
+        else rec.error = R.uploadErrorCopy(e && e.code);
+      }
+    });
+    uploadChain = p.catch(function () { /* keep the chain alive */ });
+    return p.then(render);
+  }
+  // Make the plain studio backdrop of an already-saved photo transparent. pair {full, thumb} (asset ids). Resolves
+  // {full, thumb, thumbBlob} for the new photo, or {skip: 'has-alpha' | 'no-backdrop'}. Reads the small thumb first: a cutout is skipped cheaply.
+  async function liftPair(pair) {
+    var tb = await (await fetch(R.assetUrl(pair.thumb))).blob(), tbmp = await decode(tb), tc = scaleToCanvas(tbmp, 320);
+    if (tbmp.close) tbmp.close();
+    var alpha = hasAlpha(tc);
+    if (alpha) {   // already transparent: only touch it when a stray speck came along with the photo
+      var probe = tc.getContext('2d').getImageData(0, 0, tc.width, tc.height);
+      var pr = R.isolateSubject(probe.data, tc.width, tc.height);
+      if (!pr || !pr.dropped) return { skip: 'has-alpha' };
+    }
+    var fb = await (await fetch(R.assetUrl(pair.full))).blob(), bmp = await decode(fb), c = scaleToCanvas(bmp, 1600);
+    if (bmp.close) bmp.close();
+    if (!alpha) {
+      var g = c.getContext('2d'), px = g.getImageData(0, 0, c.width, c.height);
+      if (!R.removeBackdrop(px.data, c.width, c.height).changed) return { skip: 'no-backdrop' };
+      g.putImageData(px, 0, 0);
+    }
+    return uploadBlob(await encode(tidyCutout(c).canvas, 'image/webp', 0.9));
+  }
+  function deleteAssets(recs) {   // best effort: failures leave orphans for Clean up storage
+    var ops = [];
+    recs.forEach(function (r) { if (r.fresh && r.full) { ops.push({ kind: 'asset-delete', path: 'assets/' + r.full }, { kind: 'asset-delete', path: 'assets/' + r.thumb }); } });
+    return ops.length ? runOps(ops).catch(function () { /* orphans */ }) : Promise.resolve();
+  }
+  function photoUrl(rec) { return rec.preview || (rec.thumb ? R.assetUrl(rec.thumb) : ''); }
+
+  // ---- shared view bits ------------------------------------------------------------------------------
+  function categoryOptions(cats) {
+    var kids = {}, ids = {};
+    cats.forEach(function (c) { ids[c.id] = true; });
+    cats.forEach(function (c) { var p = c.parentId && ids[c.parentId] ? c.parentId : ''; (kids[p] = kids[p] || []).push(c); });
+    var out = [], seen = {};
+    function walk(p, depth) {
+      (kids[p] || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name)); })
+        .forEach(function (c) { if (seen[c.id]) return; seen[c.id] = true; out.push({ id: c.id, label: new Array(depth + 1).join('– ') + c.name, leaf: !kids[c.id] }); walk(c.id, depth + 1); });
+    }
+    walk('', 0);
+    return out;
+  }
+  function tile(item, closet) {
+    var th = item.photos && item.photos[0] ? R.assetUrl(item.photos[0].thumb) : '';
+    var badges = R.itemBadges(item.id, closet);
+    return h('a', { class: 'tile', href: '#item-' + item.id },
+      h('span', { class: 'cell' }, th ? h('img', { src: th, alt: '', loading: 'lazy' }) : h('span', { class: 'ini' }, String(item.name || '?').slice(0, 2).toUpperCase())),
+      h('span', { class: 'nm' }, item.name), badges.map(function (b) { return h('span', { class: 'badge' }, b); }));
+  }
+  function fileInput(id, multiple, onfiles, text) {
+    var inp = h('input', { type: 'file', id: id, accept: 'image/*', multiple: multiple, class: 'sr', tabindex: '-1',
+      onchange: function () { var f = Array.prototype.slice.call(inp.files || []); inp.value = ''; if (f.length) onfiles(f); } });
+    return h('span', null, inp, h('button', { type: 'button', class: 'secondary', onclick: function () { inp.click(); } }, text));
+  }
+
+  // ---- Closet ----------------------------------------------------------------------------------------
+  function closetView(closet, status) {
+    var f = UI.filter, items = R.filterItems(closet, f), opts = categoryOptions(closet.categories);
+    var remaining = App.wardrobe && status.allLive ? importPlan().items.length : 0;   // I2: entry points while pieces are not imported yet
+    var kids = [h('div', { class: 'row between' }, h('h1', null, 'Closet'),
+      h('div', { class: 'row' }, h('a', { class: 'btn', href: '#quick-add' }, 'Quick add'), h('a', { class: 'btn secondary', href: '#new' }, 'Add piece'),
+        h('a', { class: 'btn secondary', href: '#add-link' }, 'Add by link'), h('a', { class: 'btn secondary', href: '#audit' }, 'Audit'), h('a', { class: 'btn secondary', href: '#insights' }, 'Insights'), h('a', { class: 'btn secondary', href: '#check' }, 'Check a piece'),
+        remaining && closet.items.length ? h('a', { class: 'btn secondary', href: '#import' }, 'Import from Atricent (' + remaining + ' left)') : null))];
+    if (App.slow) kids.push(h('div', { class: 'notice' }, h('p', null, 'Still loading your closet. Check your connection.'), h('button', { type: 'button', onclick: subscribe }, 'Retry')));
+    else if (!status.allLive) kids.push(h('p', { class: 'status' }, 'Showing saved data while connecting…'));
+    if (App.seeding) kids.push(h('p', { class: 'status' }, 'Setting up your categories…'));
+    if (App.seedError) kids.push(h('div', { class: 'notice' }, h('p', null, "Couldn't save. Check your connection."),
+      h('button', { type: 'button', onclick: function () { App.seedError = false; maybeSeed(); render(); } }, 'Try again')));
+    if (!closet.items.length) {
+      if (remaining) kids.push(h('div', { class: 'notice' }, h('p', null, 'Bring in the pieces you already uploaded to Atricent.'),
+        h('a', { class: 'btn', href: '#import' }, 'Import my Atricent wardrobe (' + App.wardrobe.length + ' pieces)')));
+      kids.push(h('div', { class: 'notice' }, h('p', null, 'Pick photos, or add pieces without photos.'),
+        h('a', { class: 'btn', href: '#quick-add' }, 'Quick add')));
+    } else {
+      var sel = h('select', { id: 'f-cat', 'aria-label': 'Category', onchange: function () { UI.filter.categoryId = sel.value; render(); } },
+        h('option', { value: '' }, 'All categories'),
+        opts.map(function (o) { return h('option', { value: o.id, selected: f.categoryId === o.id }, o.label); }));
+      var q = h('input', { type: 'search', id: 'f-q', placeholder: 'Search pieces', value: f.q, 'aria-label': 'Search pieces',
+        oninput: function () { UI.filter.q = q.value; renderGridOnly(); } });
+      kids.push(h('div', { class: 'stack' }, q, h('div', { class: 'row' }, sel,
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'f-arch', checked: f.showArchived, onchange: function (e) { UI.filter.showArchived = e.target.checked; render(); } }), 'Show archived'))));
+      kids.push(h('div', { id: 'grid-wrap' }, gridNode(items, closet)));
+    }
+    if (!R.canStyle(closet) && status.allLive) kids.push(h('p', { class: 'muted' }, 'Add at least a bottom and a pair of shoes to get outfits.'));
+    kids.push(h('p', { class: 'status' }, status.allLive ? closet.items.length + ' pieces · connected.' : 'Connecting…'));
+    return { announce: status.allLive ? 'Closet loaded' : 'Connecting', node: h('div', { class: 'stack' }, kids) };
+  }
+  function gridNode(items, closet) {
+    if (!items.length) return h('p', { class: 'muted' }, UI.filter.q ? 'No pieces match "' + UI.filter.q.trim() + '".' : 'No pieces here.');
+    return h('div', { class: 'grid', role: 'list' }, items.map(function (it) { return tile(it, closet); }));
+  }
+  function renderGridOnly() {
+    var wrap = document.getElementById('grid-wrap');
+    if (!wrap) return render();
+    var closet = closetNow();
+    wrap.replaceChildren(gridNode(R.filterItems(closet, UI.filter), closet));
+  }
+
+  // ---- Quick add (C1, G4, G9) --------------------------------------------------------------------
+  function quickState(closet) {
+    if (!UI.quick) {
+      var roots = closet.categories.filter(function (c) { return !c.parentId; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      var last = lsGet('closet-last-category');
+      var ok = last && closet.categories.some(function (c) { return c.id === last; });
+      UI.quick = { drafts: [], lastCat: ok ? last : (roots[0] ? roots[0].id : ''), saving: false, progress: 0, total: 0, error: '', nopho: 3 };
+    }
+    return UI.quick;
+  }
+  function quickAddPhotos(files, closet) {
+    var qk = quickState(closet);
+    files.forEach(function (file) {
+      var rec = { id: uid8(), categoryId: qk.lastCat, file: file, status: 'uploading', selected: false, saved: false, photos: [] };
+      qk.drafts.push(rec);
+      processPhoto(rec);
+    });
+    renumber(qk, closet); render();
+  }
+  function quickAddBlank(n, closet) {
+    var qk = quickState(closet);
+    R.quickAddDrafts([], n, qk.lastCat, closet, Date.now()).forEach(function (d) { qk.drafts.push({ id: d.id, categoryId: d.categoryId, status: 'none', selected: false, saved: false }); });
+    renumber(qk, closet); render();
+  }
+  function renumber(qk, closet) {
+    var live = qk.drafts.filter(function (d) { return !d.saved; });
+    var named = R.renumberDrafts(live, closet);
+    live.forEach(function (d, i) { d.name = named[i].name; });
+  }
+  function quickCancel(closet) {
+    var qk = UI.quick; UI.quick = null;
+    var recs = qk ? qk.drafts.filter(function (d) { return !d.saved; }) : [];
+    deleteAssets(recs); go('#closet');
+  }
+  async function quickSaveAll(closet) {
+    var qk = UI.quick; qk.error = ''; qk.saving = true;
+    var todo = qk.drafts.filter(function (d) { return !d.saved; });
+    qk.total = qk.drafts.length; qk.progress = qk.drafts.length - todo.length; render();
+    var now = Date.now();
+    for (var i = 0; i < todo.length; i++) {
+      var d = todo[i];
+      var item = R.normalizeItem({ id: d.id, name: d.name, categoryId: d.categoryId, photos: d.status === 'done' ? [{ full: d.full, thumb: d.thumb }] : [],
+        colors: [], formality: 3, seasons: [], createdAt: now + (todo.length - i) });
+      try { await runOps([{ kind: 'set', path: 'items/' + d.id, data: item }]); d.saved = true; qk.progress++; render(); }
+      catch (e) { qk.error = "Couldn't save. Check your connection."; qk.saving = false; render(); return; }
+    }
+    qk.saving = false; UI.quick = null; go('#closet'); toast('Saved.');
+  }
+  function quickView(closet) {
+    var qk = quickState(closet);
+    var drafts = qk.drafts.filter(function (d) { return !d.saved || qk.saving || qk.error; });
+    var pending = qk.drafts.some(function (d) { return d.status === 'uploading'; });
+    var failedPhotos = qk.drafts.some(function (d) { return d.status === 'failed' && !d.saved; });
+    var selected = qk.drafts.filter(function (d) { return d.selected && !d.saved; });
+    var opts = categoryOptions(closet.categories);
+    var kids = [h('div', { class: 'row between' }, h('h1', null, 'Quick add'), h('button', { type: 'button', class: 'link', onclick: function () { quickCancel(closet); } }, 'Cancel'))];
+    var n = h('input', { type: 'number', id: 'qa-n', min: '1', max: '30', value: String(qk.nopho), 'aria-label': 'How many pieces', style: 'width:5.5rem', oninput: function () { qk.nopho = Math.max(1, Math.min(30, parseInt(n.value, 10) || 1)); } });
+    kids.push(h('div', { class: 'row' }, fileInput('qa-files', true, function (f) { quickAddPhotos(f, closet); }, 'Pick photos'),
+      h('span', { class: 'row' }, n, h('button', { type: 'button', class: 'secondary', onclick: function () { quickAddBlank(qk.nopho, closet); } }, 'Add without photos'))));
+    if (!qk.drafts.length) { kids.push(h('p', { class: 'muted' }, 'Pick photos, or add pieces without photos.')); return { announce: 'Quick add', node: h('div', { class: 'stack' }, kids) }; }
+    kids.push(h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'secondary', onclick: function () { var all = selected.length !== drafts.length; drafts.forEach(function (d) { d.selected = all; }); render(); } }, selected.length === drafts.length ? 'Clear selection' : 'Select all'),
+      h('button', { type: 'button', class: 'secondary', disabled: !selected.length, onclick: function () { deleteAssets(selected); qk.drafts = qk.drafts.filter(function (d) { return !d.selected || d.saved; }); renumber(qk, closet); render(); } }, 'Remove selected'),
+      h('span', { class: 'status' }, selected.length + ' of ' + drafts.length + ' selected')));
+    kids.push(h('div', { class: 'grid', role: 'group', 'aria-label': 'Drafts' }, drafts.map(function (d) {
+      var cat = closet.categories.filter(function (c) { return c.id === d.categoryId; })[0];
+      var statText = d.saved ? 'Saved' : d.status === 'uploading' ? 'Uploading…' : d.status === 'failed' ? d.error : '';
+      return h('div', null,
+        h('button', { type: 'button', class: 'tile', 'aria-pressed': d.selected ? 'true' : 'false', 'aria-label': d.name + (d.selected ? ', selected' : ''),
+          onclick: function () { d.selected = !d.selected; render(); } },
+          h('span', { class: 'cell' }, d.preview ? h('img', { src: d.preview, alt: '' }) : h('span', { class: 'ini' }, String(cat ? cat.name : '?').slice(0, 2).toUpperCase()),
+            d.selected ? h('span', { class: 'check', 'aria-hidden': 'true' }, '✓') : null, statText ? h('span', { class: 'stat' }, statText) : null),
+          h('span', { class: 'nm' }, d.name)),
+        d.status === 'failed' && !d.noRetry ? h('button', { type: 'button', class: 'link', onclick: function () { processPhoto(d); } }, 'Retry') : null);
+    })));
+    kids.push(h('p', { class: 'label' }, selected.length ? 'Category for the ' + selected.length + ' selected' : 'Select pieces, then tap a category'));
+    kids.push(h('div', { class: 'row', role: 'group', 'aria-label': 'Category' }, opts.filter(function (o) { return o.leaf; }).map(function (o) {
+      return h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', disabled: !selected.length, onclick: function () {
+        selected.forEach(function (d) { d.categoryId = o.id; }); qk.lastCat = o.id; lsSet('closet-last-category', o.id); renumber(qk, closet); render(); } }, o.label.replace(/^(– )+/, ''));
+    })));
+    if (qk.error) kids.push(errorLine(qk.error));
+    var label = qk.saving ? 'Saving ' + Math.min(qk.progress + 1, qk.total) + ' of ' + qk.total : qk.error ? 'Retry' : 'Save all';
+    kids.push(h('div', { class: 'row' }, h('button', { type: 'button', disabled: pending || failedPhotos || qk.saving || !drafts.length, onclick: function () { quickSaveAll(closet); } }, label),
+      pending ? h('span', { class: 'status' }, 'Waiting for photos to upload…') : null,
+      failedPhotos && !pending ? h('span', { class: 'status' }, 'Retry or remove the photos that failed.') : null));
+    return { announce: 'Quick add', node: h('div', { class: 'stack' }, kids) };
+  }
+
+  // ---- Item editor (G7, G9, E4) ---------------------------------------------------------------------------
+  function makeEditor(item, closet, isNew) {
+    var d = item ? JSON.parse(JSON.stringify(item)) : { id: uid8(), name: '', categoryId: lsGet('closet-last-category') || '', photos: [], colors: [], formality: 3, seasons: [], neverOver: [], neverWith: [], note: '', archived: false, createdAt: 0 };
+    var cur = R.indexCloset(closet).memberOf[d.id];
+    var set = { mode: 'none', setId: '', name: '', alone: true, needs: [] };
+    if (cur) set = { mode: 'existing', setId: cur.setId, name: '', alone: cur.wearableAlone, needs: cur.needs.slice() };
+    return { isNew: !!isNew, draft: d, set: set, photos: (d.photos || []).map(function (p) { return { status: 'done', full: p.full, thumb: p.thumb, preview: '' }; }),
+      orphans: [], saving: false, error: '', fieldErrors: {}, ruleKind: 'neverWith', ruleTarget: '', confirmDelete: false, deleting: false, deleteOps: null, deleteDone: 0 };
+  }
+  function ensureEditor(r, closet) {
+    if (r.name === 'new') { if (!UI.editor || !UI.editor.isNew) UI.editor = makeEditor(null, closet, true); }
+    else { if (!UI.editor || UI.editor.isNew || UI.editor.draft.id !== r.id) { var it = closet.items.filter(function (x) { return x.id === r.id; })[0]; UI.editor = it ? makeEditor(it, closet, false) : null; } }
+    return UI.editor;
+  }
+  function editorDraft(ed) {
+    var d = Object.assign({}, ed.draft);
+    d.photos = ed.photos.filter(function (p) { return p.status === 'done'; }).map(function (p) { return { full: p.full, thumb: p.thumb }; });
+    return d;
+  }
+  function setEditFrom(ed) {
+    var s = ed.set;
+    if (s.mode === 'none') return { mode: 'none' };
+    if (s.mode === 'new') return { mode: 'new', name: s.name, wearableAlone: true };
+    return { mode: 'existing', setId: s.setId, wearableAlone: s.alone, needs: s.needs };
+  }
+  function editorCancel() {
+    var ed = UI.editor; UI.editor = null;
+    if (ed) deleteAssets(ed.photos.concat(ed.orphans));
+    go('#closet');
+  }
+  async function editorSave(closet) {
+    var ed = UI.editor; ed.error = ''; ed.fieldErrors = {};
+    var plan = R.planItemSave({ item: editorDraft(ed), setEdit: setEditFrom(ed) }, closet, { now: Date.now() });
+    if (plan.blocked) { ed.error = plan.blocked; ed.fieldErrors = plan.errors || {}; render(); return; }
+    ed.saving = true; render();
+    try { await runOps(plan.ops); } catch (e) { ed.saving = false; ed.error = "Couldn't save. Check your connection."; render(); return; }   // G4: editor stays open
+    deleteAssets(ed.orphans); if (ed.replacedIds && ed.replacedIds.length) deleteAssetIds(ed.replacedIds);
+    if (ed.draft.categoryId) lsSet('closet-last-category', ed.draft.categoryId);
+    UI.editor = null; go('#closet'); toast('Saved.');
+  }
+  async function editorArchive(closet, archived) {
+    var ed = UI.editor;
+    try { await runOps([{ kind: 'update', path: 'items/' + ed.draft.id, data: { archived: archived } }]); ed.draft.archived = archived; ed.error = ''; render(); toast(archived ? 'Archived.' : 'Unarchived.'); }
+    catch (e) { ed.error = "Couldn't save. Check your connection."; render(); }
+  }
+  async function editorDelete(closet) {
+    var ed = UI.editor;
+    if (!ed.deleteOps) ed.deleteOps = R.planUnlink({ kind: 'delete-item', id: ed.draft.id }, closet).ops;
+    ed.deleting = true; ed.error = ''; render();
+    try { await runOps(ed.deleteOps.slice(ed.deleteDone)); }
+    catch (e) { ed.deleteDone += (e && typeof e.opIndex === 'number' ? e.opIndex : 0); ed.deleting = false; ed.error = "Delete didn't finish."; render(); return; }
+    deleteAssets(ed.orphans); UI.editor = null; go('#closet'); toast('Deleted.');
+  }
+  function editorCopy(closet) {
+    var ed = UI.editor, d = editorDraft(ed);
+    var cp = R.copyItem(R.normalizeItem(d), uid8(), Date.now());
+    UI.editor = makeEditor(cp, closet, true); UI.editor.draft.createdAt = 0;
+    go('#new');
+  }
+  function field(label, control, error) { return h('div', { class: 'field' }, h('span', { class: 'label' }, label), control, error ? errorLine(error) : null); }
+  function editorView(closet) {
+    var ed = UI.editor, d = ed.draft, fe = ed.fieldErrors || {};
+    var opts = categoryOptions(closet.categories), idx = R.indexCloset(closet);
+    var uploading = ed.photos.some(function (p) { return p.status === 'uploading'; });
+    var failedPhotos = ed.photos.some(function (p) { return p.status === 'failed'; });
+    var slot = R.resolveSlot(d.categoryId, idx.cats);
+    var lr = R.layerRulesAfterCategoryChange(d, closet);
+    var kids = [h('div', { class: 'row between' }, h('button', { type: 'button', class: 'link', onclick: editorCancel }, '← Back'), h('h1', null, ed.isNew ? 'Add piece' : 'Edit piece'))];
+    if (ed.fromLink) kids.push(h('div', { class: 'notice' }, h('p', null, 'Read from ' + ed.fromLink + '. Check the details and pick a category if it is empty.'), ed.photoNote ? h('p', null, ed.photoNote) : null));
+    else if (ed.photoNote) kids.push(h('p', { class: 'notice' }, ed.photoNote));
+    if (ed.match && ed.match.product.colors.length > 1) {
+      kids.push(field('Which colour is yours?', h('div', { class: 'row', role: 'group', 'aria-label': 'Product colour' },
+        ed.match.product.colors.map(function (c) { return chipBtn(c, ed.match.colorName === c, function () { useColorPhoto(c); }, ed.linkBusy); }))));
+    }
+    // photos
+    kids.push(field('Photos', h('div', { class: 'stack' },
+      h('div', { class: 'photos' }, ed.photos.map(function (p, i) {
+        var st = p.status === 'uploading' ? 'Uploading…' : p.status === 'failed' ? p.error : '';
+        return h('div', null, h('span', { class: 'cell' }, photoUrl(p) ? h('img', { src: photoUrl(p), alt: 'Photo ' + (i + 1) }) : h('span', { class: 'ini' }, '…'), st ? h('span', { class: 'stat' }, st) : null),
+          p.status === 'failed' && !p.noRetry ? h('button', { type: 'button', class: 'link', onclick: function () { processPhoto(p); } }, 'Retry') : null,
+          p.status === 'done' && App.assets ? h('button', { type: 'button', class: 'link', disabled: !!ed.liftBusy, onclick: function () { liftEditorPhoto(p); } }, ed.liftBusy === p ? 'Working…' : 'Lift background') : null,
+          h('button', { type: 'button', class: 'link', onclick: function () { if (p.fresh) ed.orphans.push(p); ed.photos.splice(i, 1); render(); } }, 'Remove'));
+      })),
+      ed.photos.length < 4 ? fileInput('ed-files', true, function (files) { files.slice(0, 4 - ed.photos.length).forEach(function (f) { var rec = { file: f, status: 'uploading' }; ed.photos.push(rec); processPhoto(rec); }); }, 'Add photo') : h('p', { class: 'status' }, 'Up to 4 photos.')), fe.photos));
+    if (App.canScreenshot && ed.photos.length < 4) {   // the page can not find the photo (a gallery, a model-only page): the owner copies the image address
+      var imgIn = h('input', { type: 'text', id: 'ed-imgurl', value: ed.imgUrl || '', placeholder: 'https://… image address', 'aria-label': 'Image address', oninput: function () { ed.imgUrl = imgIn.value.trim(); } });
+      kids.push(field('Photo from an image link', h('div', { class: 'stack' }, imgIn,
+        h('div', { class: 'row' }, h('button', { type: 'button', class: 'secondary', disabled: ed.linkBusy, onclick: usePhotoLink }, ed.linkBusy ? 'Fetching…' : 'Use this image')),
+        h('p', { class: 'status' }, 'On the shop page, right-click the photo, choose Copy image address, and paste it here.'),
+        ed.imgError ? errorLine(ed.imgError) : null)));
+    }
+    // name, category
+    var nm = h('input', { type: 'text', id: 'ed-name', value: d.name, maxlength: '80', oninput: function () { d.name = nm.value; } });
+    kids.push(field('Name', nm, fe.name));
+    var brandIn = h('input', { type: 'text', id: 'ed-brand', value: d.brand || '', maxlength: '60', oninput: function () { d.brand = brandIn.value; } });
+    var sizeIn = h('input', { type: 'text', id: 'ed-size', value: d.size || '', maxlength: '20', placeholder: 'M, 32x32, 10.5…', style: 'width:9rem', oninput: function () { d.size = sizeIn.value; } });
+    var priceIn = h('input', { type: 'number', id: 'ed-price', min: '0', step: '0.01', value: d.price == null ? '' : String(d.price), style: 'width:9rem',
+      oninput: function () { d.price = priceIn.value === '' ? null : Number(priceIn.value); } });
+    var linkIn = h('input', { type: 'text', id: 'ed-link', value: d.productUrl || '', placeholder: 'https://… product page', 'aria-label': 'Product link',
+      oninput: function () { d.productUrl = linkIn.value.trim(); } });
+    var safeLink = R.safeHttpsUrl(d.productUrl);
+    kids.push(field('Brand', brandIn, fe.brand), field('Size', sizeIn, fe.size), field('Price', priceIn, fe.price),
+      field('Product link', h('div', { class: 'stack' }, linkIn,
+        h('div', { class: 'row' }, safeLink ? h('a', { href: safeLink, target: '_blank', rel: 'noopener noreferrer' }, 'Open product ↗') : null,
+          App.canReadLinks && safeLink ? h('button', { type: 'button', class: 'secondary', disabled: ed.linkBusy, onclick: fillFromLink }, ed.linkBusy ? 'Reading…' : 'Fill from link') : null),
+        ed.linkError ? errorLine(ed.linkError) : null), fe.productUrl));
+    var cs = h('select', { id: 'ed-cat', onchange: function () { d.categoryId = cs.value; render(); } }, h('option', { value: '' }, 'Pick a category'),
+      opts.map(function (o) { return h('option', { value: o.id, selected: d.categoryId === o.id }, o.label); }));
+    kids.push(field('Category', h('div', { class: 'stack' }, cs, slot ? h('p', { class: 'status' }, 'Slot: ' + R.SLOT_LABEL[slot]) : null,
+      lr.removed ? h('p', { class: 'notice' }, 'This removes ' + lr.removed + ' layering rule' + (lr.removed === 1 ? '' : 's') + '.') : null), fe.category));
+    // colors
+    kids.push(field('Colors (up to 3)', h('div', { class: 'row', role: 'group', 'aria-label': 'Colors' }, R.COLORS.map(function (c) {
+      var on = d.colors.indexOf(c) >= 0;
+      return h('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', onclick: function () {
+        if (on) d.colors = d.colors.filter(function (x) { return x !== c; }); else if (d.colors.length < 3) d.colors = d.colors.concat([c]); render(); } },
+        h('span', { class: 'sw', style: 'background:' + COLOR_HEX[c] }), c);
+    })), fe.colors));
+    // formality, seasons
+    kids.push(field('Formality', h('div', { class: 'seg', role: 'group', 'aria-label': 'Formality' }, FORMALITY.map(function (l, i) {
+      return h('button', { type: 'button', 'aria-pressed': d.formality === i + 1 ? 'true' : 'false', onclick: function () { d.formality = i + 1; render(); } }, l);
+    }))));
+    kids.push(field('Seasons (none selected means all)', h('div', { class: 'row', role: 'group', 'aria-label': 'Seasons' }, R.SEASONS.map(function (s) {
+      var on = d.seasons.indexOf(s) >= 0;
+      return h('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', onclick: function () { d.seasons = on ? d.seasons.filter(function (x) { return x !== s; }) : d.seasons.concat([s]); render(); } }, SEASON_LABEL[s]);
+    }))));
+    // rules
+    var layeredHere = slot == null || R.LAYER[slot] != null;
+    var sentences = R.ruleSentences(d, closet);
+    var kindSel = h('select', { id: 'ed-rule-kind', 'aria-label': 'Rule type', onchange: function () { ed.ruleKind = kindSel.value; ed.ruleTarget = ''; render(); } },
+      h('option', { value: 'neverOver', disabled: !layeredHere, selected: ed.ruleKind === 'neverOver' }, "Don't wear this over…"),
+      h('option', { value: 'neverWith', selected: ed.ruleKind === 'neverWith' }, "Don't wear with…"));
+    var targets = R.ruleTargetOptions(ed.ruleKind, d, closet);
+    var tgtSel = h('select', { id: 'ed-rule-target', 'aria-label': 'Rule target', onchange: function () { ed.ruleTarget = tgtSel.value; } }, h('option', { value: '' }, 'Pick a category or piece'),
+      ['Categories', 'Pieces'].map(function (g) { return h('optgroup', { label: g }, targets.filter(function (t) { return t.group === g; }).map(function (t) { return h('option', { value: t.ref, selected: ed.ruleTarget === t.ref }, t.label); })); }));
+    kids.push(field('Rules', h('div', { class: 'stack' },
+      sentences.length ? sentences.map(function (s) { return h('div', { class: 'rule' }, h('span', null, s.text),
+        h('button', { type: 'button', class: 'link', 'aria-label': 'Remove rule: ' + s.text, onclick: function () { d[s.kind] = d[s.kind].filter(function (r) { return r !== s.ref; }); render(); } }, 'Remove')); }) : h('p', { class: 'muted' }, 'No rules on this piece.'),
+      h('div', { class: 'row' }, kindSel, tgtSel, h('button', { type: 'button', class: 'secondary', onclick: function () {
+        var t = tgtSel.value; if (!t) return; if (d[ed.ruleKind].indexOf(t) < 0) d[ed.ruleKind] = d[ed.ruleKind].concat([t]); ed.ruleTarget = ''; render(); } }, 'Add rule'))), fe.neverOver));
+    // set
+    kids.push(setSection(ed, closet, idx));
+    // note
+    var note = h('textarea', { id: 'ed-note', maxlength: '300', oninput: function () { d.note = note.value; } }, d.note);
+    kids.push(field('Note', note, fe.note));
+    // actions
+    if (ed.error) kids.push(errorLine(ed.error));
+    kids.push(h('div', { class: 'row' }, h('button', { type: 'button', disabled: uploading || failedPhotos || ed.saving || ed.deleting, onclick: function () { editorSave(closet); } }, ed.saving ? 'Saving…' : 'Save'),
+      h('button', { type: 'button', class: 'secondary', onclick: editorCancel }, 'Cancel'),
+      uploading ? h('span', { class: 'status' }, 'Waiting for photos to upload…') : null,
+      failedPhotos && !uploading ? h('span', { class: 'status' }, 'Retry or remove the photo that failed.') : null));
+    if (!ed.isNew) {
+      var us = R.usable(d.id, closet), canS = R.canStyle(closet) && !!App.sample;
+      var whyNot = { archived: 'it is archived', 'incomplete-set': 'its set is incomplete', 'needs-archived': 'a piece it needs is archived', missing: 'it has no category' }[us.reason];
+      kids.push(h('hr'), h('div', { class: 'row' }, us.ok ? h('button', { type: 'button', disabled: !canS, onclick: function () { startAnchor(d.id); } }, 'Style this piece') : null,
+        us.ok && !canS ? h('span', { class: 'status' }, App.sample ? 'Add a bottom and shoes first.' : 'Styling needs permission to ask Claude.') : null,
+        !us.ok ? h('span', { class: 'status' }, "Can't style this piece: " + (whyNot || 'it is not usable') + '.') : null));
+      kids.push(h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'secondary', onclick: function () { editorCopy(closet); } }, 'Make a copy'),
+        h('button', { type: 'button', class: 'secondary', onclick: function () { editorArchive(closet, !d.archived); } }, d.archived ? 'Unarchive' : 'Archive'),
+        h('button', { type: 'button', class: 'secondary', onclick: function () { ed.confirmDelete = true; render(); } }, 'Delete')));
+      if (ed.confirmDelete) {
+        var deps = R.itemDependents(d.id, closet);
+        kids.push(h('div', { class: 'notice' }, h('p', null, 'Delete ' + (d.name || 'this piece') + '?'), deps.map(function (x) { return h('p', null, x + '.'); }), h('p', { class: 'muted' }, "This can't be undone."),
+          h('div', { class: 'row' }, h('button', { type: 'button', disabled: ed.deleting, onclick: function () { editorDelete(closet); } }, ed.deleting ? 'Deleting…' : (ed.error ? 'Retry' : 'Delete')),
+            h('button', { type: 'button', class: 'secondary', onclick: function () { ed.confirmDelete = false; ed.error = ''; render(); } }, 'Keep'))));
+      }
+    }
+    return { announce: ed.isNew ? 'Add piece' : 'Edit piece', node: h('div', { class: 'stack' }, kids) };
+  }
+  function setSection(ed, closet, idx) {
+    var s = ed.set, d = ed.draft;
+    var sets = Object.keys(idx.sets).map(function (k) { return idx.sets[k]; });
+    var sel = h('select', { id: 'ed-set', onchange: function () {
+      var v = sel.value;
+      if (v === '') ed.set = { mode: 'none', setId: '', name: '', alone: true, needs: [] };
+      else if (v === '__new') ed.set = { mode: 'new', setId: '', name: '', alone: true, needs: [] };
+      else ed.set = { mode: 'existing', setId: v, name: '', alone: true, needs: [] };
+      render(); } },
+      h('option', { value: '' }, 'Not part of a set'), sets.map(function (st) { return h('option', { value: st.id, selected: s.mode === 'existing' && s.setId === st.id }, st.name); }),
+      h('option', { value: '__new', selected: s.mode === 'new' }, 'New set…'));
+    var kids = [sel];
+    if (s.mode === 'new') {
+      var nm = h('input', { type: 'text', id: 'ed-set-name', value: s.name, placeholder: 'Set name', maxlength: '60', 'aria-label': 'Set name', oninput: function () { s.name = nm.value; } });
+      kids.push(nm, h('p', { class: 'status' }, 'A new set starts with this piece. Add the others to it from their own editors.'));
+    }
+    if (s.mode === 'existing') {
+      var set = idx.sets[s.setId];
+      var others = set ? set.members.filter(function (m) { return m.itemId !== d.id; }) : [];
+      kids.push(h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'ed-alone', checked: s.alone, onchange: function (e) {
+        s.alone = e.target.checked; s.needs = s.alone ? [] : others.map(function (m) { return m.itemId; }); render(); } }), 'Can be worn without its set'));
+      if (!s.alone) {
+        kids.push(h('div', { class: 'stack', role: 'group', 'aria-label': 'Only wear with' }, h('span', { class: 'label' }, 'Only wear with…'),
+          others.length ? others.map(function (m) { var it = idx.items[m.itemId]; return h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s.needs.indexOf(m.itemId) >= 0, onchange: function (e) {
+            s.needs = e.target.checked ? s.needs.concat([m.itemId]) : s.needs.filter(function (x) { return x !== m.itemId; }); } }), it ? it.name : '(deleted piece)'); })
+            : h('p', { class: 'muted' }, 'No other pieces in this set yet.')));
+      }
+    }
+    var conflict = idx.conflicts.filter(function (c) { return c.itemId === d.id; })[0];
+    if (conflict) kids.push(h('p', { class: 'notice' }, 'This piece is in ' + conflict.setIds.length + ' sets: ' + conflict.setIds.map(function (id) { return idx.sets[id] ? idx.sets[id].name : id; }).join(' / ') + '.'));
+    return field('Set', h('div', { class: 'stack' }, kids));
+  }
+
+  // ---- views ----------------------------------------------------------------------------------------------
+  // ---- Today: request, Style me, results (G1, G5, G8; spec "Claude call contract") -------------------------
+  // ---- Atricent import (I1-I8): published wardrobe.json + wardrobe/<id>.png become items + assets -----------------
+  function importState() {
+    if (!UI.import) UI.import = { phase: 'idle', total: 0, done: 0, failures: [], stop: false, error: '', needsCategory: 0 };
+    return UI.import;
+  }
+  function loadWardrobe() {   // one background read of the published file; failure just hides the import entry points
+    if (App.wardrobe !== undefined) return;
+    App.wardrobe = null;
+    fetch('wardrobe.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (list) { App.wardrobe = Array.isArray(list) ? list : []; render(); }, function () { App.wardrobe = []; render(); });
+  }
+  function importPlan() { return R.planImport(App.wardrobe || [], closetNow(), Date.now()); }
+  function deleteAssetIds(ids) {
+    runOps(ids.map(function (id) { return { kind: 'asset-delete', path: 'assets/' + id }; })).catch(function () { /* orphans: Clean up storage */ });
+  }
+  async function runImport() {
+    var I = importState();
+    if (I.phase === 'running') return;
+    var plan = importPlan();
+    I.phase = 'running'; I.stop = false; I.error = ''; I.failures = []; I.total = plan.items.length; I.done = 0; I.needsCategory = plan.report.needsCategory; render();
+    try { if (plan.categoryOps.length) await runOps(plan.categoryOps); }
+    catch (e) { I.phase = 'stopped'; I.error = "Couldn't save. Check your connection."; render(); return; }
+    for (var i = 0; i < plan.items.length; i++) {
+      if (I.stop) { I.phase = 'stopped'; render(); return; }
+      var entry = plan.items[i], up = null, stage = 'photo';
+      try {
+        var resp = await fetch(entry.photoPath);
+        if (!resp.ok) throw { fetchFail: true };
+        up = await uploadBlob(await resp.blob());
+        stage = 'save';   // photos first, the item doc last (I6): an interrupted item leaves only orphan assets
+        await runOps([{ kind: 'set', path: 'items/' + entry.itemId, data: Object.assign({}, entry.draft, { photos: [{ full: up.full, thumb: up.thumb }] }) }]);
+        I.done++;
+      } catch (e) {
+        if (up) deleteAssetIds([up.full, up.thumb]);
+        if (stage === 'photo' && e && (e.code === 'quota_or_state' || e.code === 'too_large')) { I.error = R.uploadErrorCopy(e.code); I.phase = 'stopped'; render(); return; }   // D12: storage full stops the run
+        var msg = stage === 'save' ? "Couldn't save. Check your connection." : e && e.fetchFail ? "Couldn't load the photo." : e && e.undecodable ? "Couldn't read this photo." : R.uploadErrorCopy(e && e.code);
+        I.failures.push({ itemId: entry.itemId, name: entry.draft.name, error: msg });
+      }
+      render();
+    }
+    I.phase = 'done'; render();
+  }
+  function importView(closet) {
+    var I = importState();
+    var kids = [h('div', { class: 'row between' }, h('h1', null, 'Import from Atricent'), h('a', { class: 'btn secondary', href: '#closet' }, 'Back to closet'))];
+    if (App.wardrobe === undefined || App.wardrobe === null) { kids.push(h('p', { class: 'muted' }, 'Loading the wardrobe file…')); return { announce: 'Import', node: h('div', { class: 'stack' }, kids) }; }
+    if (!App.wardrobe.length) { kids.push(errorLine("Couldn't load the wardrobe file.")); return { announce: 'Import', node: h('div', { class: 'stack' }, kids) }; }
+    if (I.phase === 'running') {
+      var n = Math.min(I.done + I.failures.length + 1, I.total);
+      kids.push(h('div', { class: 'notice', role: 'status' }, h('p', null, 'Importing ' + n + ' of ' + I.total),
+        h('p', { class: 'status' }, 'One piece at a time: resize, upload, then save. Stopping keeps what is already in.'),
+        h('button', { type: 'button', onclick: function () { I.stop = true; } }, 'Stop')));
+      return { announce: 'Importing ' + n + ' of ' + I.total, node: h('div', { class: 'stack' }, kids) };
+    }
+    var plan = importPlan(), rem = plan.items.length;
+    if (I.phase === 'done' && !I.failures.length) kids.push(h('p', { class: 'label' }, 'Imported ' + I.done + ' pieces. ' + I.needsCategory + ' need a category.'));
+    if (I.phase === 'stopped') kids.push(h('p', { class: 'label' }, 'Stopped. ' + I.done + ' imported so far.'));
+    if (I.error) kids.push(errorLine(I.error));
+    if (I.failures.length) {
+      kids.push(h('div', { class: 'notice' }, h('p', { class: 'label' }, "Couldn't import " + I.failures.length + ' pieces'),
+        I.failures.map(function (f) { return h('p', null, f.name + ': ' + f.error); }),
+        h('button', { type: 'button', onclick: runImport }, 'Retry')));
+    } else if (rem) {
+      kids.push(h('p', null, plan.report.toImport + ' of ' + plan.report.total + ' pieces to import' + (plan.report.skipped ? ' (' + plan.report.skipped + ' already in your closet)' : '') +
+        '. Each photo is resized and uploaded, one piece at a time. You can stop and pick up later.'),
+        h('button', { type: 'button', onclick: runImport }, I.phase === 'stopped' ? 'Import remaining ' + rem : 'Import ' + rem + ' pieces'));
+    } else if (I.phase !== 'done') kids.push(h('p', { class: 'muted' }, 'Every piece is already in your closet.'));
+    return { announce: 'Import', node: h('div', { class: 'stack' }, kids) };
+  }
+
+  var OCCASIONS = ['Work', 'Casual', 'Date', 'Event', 'Workout', 'Travel'];
+  var TEMPS = ['Hot', 'Warm', 'Mild', 'Cool', 'Cold'];
+  function todayState() {
+    if (!UI.today) {
+      var r = {};
+      try { r = JSON.parse(lsGet('closet-request') || '{}') || {}; } catch (e) { r = {}; }
+      UI.today = { request: { occasion: OCCASIONS.indexOf(r.occasion) >= 0 ? r.occasion : '', temp: TEMPS.indexOf(r.temp) >= 0 ? r.temp : '',
+        rain: !!r.rain, snow: !!r.snow, notes: String(r.notes || '').slice(0, 200) },
+        phase: 'idle', tier: 'quick', mode: null, results: null, error: null, ctrl: null, startedAt: 0, elapsed: 0, tick: null, hideStyling: false, permNote: false };
+    }
+    return UI.today;
+  }
+  function saveRequest() { lsSet('closet-request', JSON.stringify(todayState().request)); }
+  function openPermissions() {
+    var T = todayState();
+    window.claude.use('permissions').then(function (p) { return p.manage(); }).catch(function () { T.permNote = true; render(); });
+  }
+
+  function stampCards(res) { res.outfits.forEach(function (o) { if (!o.key) o.key = R.newId(); }); return res; }
+  function refineOf(T) { return T.refining ? { baseIds: T.refining.baseIds, feedback: T.refining.feedback, chips: T.refining.chips } : undefined; }
+
+  // refine (optional): {baseIds, feedback, chips}. Same mode, tier, check_outfits tool and cache:false as Style me (R3).
+  async function styleMe(tier, refine) {
+    var T = todayState(), closet = closetNow();
+    if (T.phase === 'thinking' || !R.canStyle(closet)) return;   // G3: no sample call without a bottom and shoes
+    if (!App.sample) { T.hideStyling = true; render(); return; }
+    T.error = null; UI.sheet = null; T.hint = false; T.pair = null;
+    if (!refine) { T.refining = null; T.prevResults = null; }
+    if (T.mode == null) {
+      var lim = await App.sample.limits().catch(function () { return null; });   // tool mode only when the view can run tools
+      T.mode = lim && lim.tools ? 'tool' : 'oneshot';
+    }
+    var anchorId;   // Style this piece / Rebuild: every outfit must include this piece (it stays in force through Try again and Refine)
+    if (T.anchor) { if (R.usable(T.anchor.id, closet).ok) anchorId = T.anchor.id; else { T.anchor = null; T.error = { copy: 'That piece can no longer be styled (it was archived, deleted, or its set is incomplete).', action: 'none' }; render(); return; } }
+    var req = Object.assign({}, T.request), saved = closet.outfits;
+    var bp = R.buildPrompt(req, closet, { mode: T.mode, saved: saved, anchorId: anchorId, refine: refine ? { baseIds: refine.baseIds, feedback: refine.feedback } : undefined });
+    if (bp.tooLarge) { T.error = R.errorAction('prompt_too_large'); render(); return; }
+    T.phase = 'thinking'; T.tier = tier; T.ctrl = new AbortController(); T.startedAt = Date.now(); T.elapsed = 0;
+    T.tick = setInterval(function () { T.elapsed = Math.round((Date.now() - T.startedAt) / 1000); render(); }, 1000);
+    render();
+    var opts = { modelTier: tier, signal: T.ctrl.signal, cache: false };   // Try again must really ask again (OV1)
+    if (T.mode === 'tool') {
+      opts.tools = [{ name: 'check_outfits',
+        description: "Checks candidate outfits against the owner's hard rules. Input {outfits:[[itemId,...],...]} (1-6 outfits). Returns [{ok, violations:[{rule,message}]}] in the same order. Call it before answering.",
+        inputSchema: { type: 'object', properties: { outfits: { type: 'array', items: { type: 'array', items: { type: 'string' } } } }, required: ['outfits'] },
+        execute: function (inp) { return R.checkBatch(inp && inp.outfits, bp.aliasToId, closetNow(), { anchorId: anchorId }); } }];   // the closet at reply time (K11)
+    }
+    try {
+      var json = await App.sample.json(bp.prompt, opts);
+      var now = closetNow();
+      var res = R.postProcess(json, bp.aliasToId, now, { request: req, saved: now.outfits, seed: Date.now() % 100000, anchorId: anchorId,
+        refine: refine ? { baseIds: refine.baseIds, chips: refine.chips } : undefined });
+      T.results = stampCards({ outfits: res.outfits, hidden: res.hidden, tier: tier });
+      if (refine && R.refineHint(refine.feedback) && !UI.hintShown) { T.hint = true; UI.hintShown = true; }   // R6: once per view
+    } catch (e) {
+      var act = R.errorAction(e && e.code);
+      if (act.hideStyling) T.hideStyling = true;
+      if (act.switchToOneShot) T.mode = 'oneshot';
+      if (!act.silent) T.error = act;   // cancelled: back to Idle, no message
+    } finally {
+      clearInterval(T.tick); T.phase = 'idle'; T.ctrl = null; render();
+    }
+  }
+  // Style this piece (item editor) and Rebuild (Saved): the same flow as Style me, anchored on one piece.
+  function startAnchor(id) {
+    var T = todayState(), it = findItem(closetNow(), id); if (!it || T.phase === 'thinking') return;
+    T.anchor = { id: id, name: it.name }; T.results = null; T.prevResults = null; T.refining = null; T.error = null; T.pair = null;
+    go('#today'); styleMe('quick');
+  }
+  function anchorBlock(T, closet) {   // the "styling around" pill on Today, with a way back to plain Style me
+    if (!T.anchor) return null;
+    var it = findItem(closet, T.anchor.id);
+    return h('div', { class: 'row' }, h('span', { class: 'pill' }, 'Styling around: ' + (it ? it.name : T.anchor.name)),
+      h('button', { type: 'button', class: 'link', 'aria-label': 'Stop styling around this piece', onclick: function () { T.anchor = null; T.results = null; T.error = null; render(); } }, '✕'));
+  }
+  function stopStyling() { var T = todayState(); if (T.ctrl) T.ctrl.abort(); }
+
+  // ---- card actions: Save, Never pair, Refine, Swap ----------------------------------------------------------------
+  function findItem(closet, id) { return closet.items.filter(function (x) { return x.id === id; })[0]; }
+  function itemName(closet, id) { var it = findItem(closet, id); return it ? it.name : '(deleted piece)'; }
+  async function saveCard(o) {
+    var T = todayState(), plan = R.planSaveOutfit(o, T.request, closetNow());
+    if (plan.duplicate) { toast('Saved.'); return; }
+    if (plan.blocked) { toast(plan.blocked); return; }
+    try { await runOps(plan.ops); toast('Saved.'); } catch (e) { toast("Couldn't save. Check your connection."); }
+  }
+  function startPair(o, where) { var T = todayState(); T.pair = { key: o.key || o.id, where: where, picks: [], error: '' }; render(); }
+  function togglePick(id) {
+    var p = todayState().pair; if (!p) return;
+    var i = p.picks.indexOf(id);
+    if (i >= 0) p.picks.splice(i, 1); else if (p.picks.length < 2) p.picks.push(id);
+    p.error = '';
+    if (p.picks.length === 2) { UI.sheet = 'pair'; UI.openerId = ''; UI.focusId = 'pair-confirm'; }
+    render();
+  }
+  async function confirmPair() {
+    var T = todayState(), p = T.pair; if (!p || p.picks.length !== 2) return;
+    var closet = closetNow(), plan = R.addNeverPair(p.picks[0], p.picks[1], closet);
+    UI.sheet = null;
+    if (plan.blocked) { p.error = plan.blocked; p.picks = []; render(); return; }
+    if (!plan.ops.length) { T.pair = null; toast('That rule already exists.'); return; }   // K7: no ops, no Undo
+    try { await runOps(plan.ops); } catch (e) { p.error = "Couldn't save. Check your connection."; p.picks = []; render(); return; }   // nothing changes
+    var a = p.picks[0], ref = 'item:' + p.picks[1];
+    var prev = T.results ? { outfits: T.results.outfits.slice(), hidden: T.results.hidden.slice(), tier: T.results.tier } : null;
+    if (p.where === 'today' && T.results) {   // E2: re-check every displayed result against the new rule, not the next snapshot
+      var rc = R.recheckAfterRule(T.results.outfits, R.applyOps(closet, plan.ops));
+      T.results = stampCards({ outfits: rc.kept, hidden: rc.hidden.concat(T.results.hidden), tier: T.results.tier });
+    }
+    T.pair = null; render();
+    toast('Rule added', { label: 'Undo', fn: function () { undoPair(a, ref, prev); } });
+  }
+  async function undoPair(a, ref, prev) {
+    var closet = closetNow(), it = findItem(closet, a); if (!it) return;
+    var op = { kind: 'update', path: 'items/' + a, data: { neverWith: arrOf(it.neverWith).filter(function (r) { return r !== ref; }) } };
+    try { await runOps([op]); } catch (e) { toast("Couldn't undo. Check your connection."); return; }
+    var T = todayState();
+    if (prev) { var rc = R.recheckAfterRule(prev.outfits, R.applyOps(closet, [op])); T.results = stampCards({ outfits: rc.kept, hidden: prev.hidden.concat(rc.hidden), tier: prev.tier }); }
+    toast('Rule removed');
+  }
+  function arrOf(x) { return Array.isArray(x) ? x : []; }
+
+  function openRefine(o) { var T = todayState(); T.refineDraft = { key: o.key, chips: [], text: '' }; UI.sheet = 'refine'; UI.openerId = 'rf-' + o.key; UI.focusId = 'refine-text'; render(); }
+  function startRefine() {
+    var T = todayState(), d = T.refineDraft, o = T.results && T.results.outfits.filter(function (x) { return x.key === d.key; })[0];
+    var feedback = R.refineFeedback(d.chips, d.text);
+    if (!o || !feedback) return;
+    UI.sheet = null;
+    T.prevResults = T.results;   // one level, in memory only
+    T.refining = { name: o.name, feedback: feedback, baseIds: o.itemIds.slice(), chips: d.chips.slice() };
+    styleMe(T.tier, refineOf(T));
+  }
+  function refineBack() { var T = todayState(); T.results = T.prevResults; T.prevResults = null; T.refining = null; T.hint = false; T.error = null; render(); }
+
+  function openSwap(o, id) { var T = todayState(); T.swap = { key: o.key, itemId: id }; UI.sheet = 'swap'; UI.openerId = 'sw-' + o.key + '-' + id; UI.focusId = 'sheet-close'; render(); }
+  function doSwap(o, oldId, newId) {   // local, no Claude call; the why line becomes "Edited by you" with Undo for 5 s (G2)
+    o.undo = { itemIds: o.itemIds.slice(), edited: !!o.edited };
+    o.itemIds = o.itemIds.map(function (x) { return x === oldId ? newId : x; });
+    o.edited = true;
+    setTimeout(function () { o.undo = null; render(); }, 5000);
+    UI.sheet = null; UI.focusId = 'sw-' + o.key + '-' + newId; render();
+  }
+  function undoSwap(o) { if (!o.undo) return; o.itemIds = o.undo.itemIds; o.edited = o.undo.edited; o.undo = null; render(); }
+
+  // ---- cards ----------------------------------------------------------------------------------------------------------------
+  function thumbCell(id, closet) {
+    var it = findItem(closet, id);
+    var th = it && it.photos && it.photos[0] ? R.assetUrl(it.photos[0].thumb) : '';
+    return h('span', { class: 'cell' }, th ? h('img', { src: th, alt: it.name }) : h('span', { class: 'ini' }, String(it ? it.name : '?').slice(0, 2).toUpperCase()));
+  }
+  function collageNode(ids, closet) {
+    var order = R.collageOrder(ids, closet);
+    return h('div', { class: 'mat' }, h('div', { class: 'collage' }, order.map(function (id) { return thumbCell(id, closet); }), h('span', { class: 'sv', 'aria-hidden': 'true' }), h('span', { class: 'sh', 'aria-hidden': 'true' })));
+  }
+  function chipBtn(text, on, onclick, disabled, id) {
+    return h('button', { type: 'button', class: 'chip', id: id, 'aria-pressed': on ? 'true' : 'false', disabled: disabled, onclick: onclick }, text);
+  }
+  // item chips: in Never pair mode they select, on a Today card they open Swap, otherwise they are labels
+  function itemChips(o, closet, where, pair) {
+    var key = o.key || o.id;
+    return h('div', { class: 'chips' }, o.itemIds.map(function (id) {
+      var name = itemName(closet, id);
+      if (pair && pair.key === key) return chipBtn(name, pair.picks.indexOf(id) >= 0, function () { togglePick(id); });
+      if (where === 'today' && todayState().anchor && todayState().anchor.id === id) return h('span', { class: 'pill' }, name + ' (anchor)');
+      if (where === 'today') return h('button', { type: 'button', class: 'pill', id: 'sw-' + key + '-' + id, 'aria-label': 'Swap ' + name, onclick: function () { openSwap(o, id); } }, name);
+      return h('span', { class: 'pill' }, name);
+    }));
+  }
+  function pairBanner(o, pair) {
+    if (!pair || pair.key !== (o.key || o.id)) return null;
+    return h('div', { class: 'notice' }, h('p', null, "Pick 2 pieces you'd never wear together"), pair.error ? errorLine(pair.error) : null,
+      h('button', { type: 'button', class: 'secondary', onclick: function () { todayState().pair = null; render(); } }, 'Cancel'));
+  }
+  function outfitCard(o, closet, pair) {
+    var T = todayState(), saved = R.savedKeys(closet).has(R.outfitKey(o.itemIds));
+    var whyNode = o.edited ? h('p', { class: 'why' }, 'Edited by you') : o.source === 'closet' ? h('p', { class: 'status' }, 'Suggested by your closet') : (o.why ? h('p', { class: 'why' }, o.why) : null);
+    var inPair = pair && pair.key === o.key;
+    var rep = R.repeatInfo(o.itemIds, closet, Date.now()), sv = savedOutfitOf(o.itemIds, closet);
+    var wearNote = rep ? h('p', { class: 'status' }, 'You wore this ' + (rep.daysAgo === 0 ? 'today' : rep.daysAgo === 1 ? 'yesterday' : rep.daysAgo + ' days ago') + '.') : null;
+    var favPill = sv && R.isFavourite(sv) ? h('span', { class: 'pill' }, '★ Favourite') : null;
+    return h('article', { class: 'outfit' }, collageNode(o.itemIds, closet), h('h3', null, o.name), favPill, whyNode, wearNote,
+      o.undo ? h('button', { type: 'button', class: 'link', onclick: function () { undoSwap(o); } }, 'Undo swap') : null,
+      pairBanner(o, pair), itemChips(o, closet, 'today', pair),
+      inPair ? null : h('div', { class: 'row' },
+        h('button', { type: 'button', disabled: saved, onclick: function () { saveCard(o); } }, saved ? 'Saved' : 'Save'),
+        h('button', { type: 'button', class: 'secondary', onclick: function () { startPair(o, 'today'); } }, 'Never pair…'),
+        h('button', { type: 'button', class: 'secondary', id: 'rf-' + o.key, onclick: function () { openRefine(o); } }, 'Refine'),
+        wearControls(o, T.request)));
+  }
+
+  function todayView(closet, status) {
+    var T = todayState(), req = T.request, busy = T.phase === 'thinking', can = R.canStyle(closet);
+    var kids = [h('h1', null, 'Today')];
+    if (!App.sample || T.hideStyling) {
+      kids.push(h('div', { class: 'notice' }, h('p', null, 'Styling needs permission to ask Claude.'),
+        h('button', { type: 'button', onclick: openPermissions }, 'Permissions'),
+        T.permNote ? h('p', { class: 'status' }, "Open the artifact's Permissions menu.") : null),
+        h('p', { class: 'muted' }, 'The closet still works.'));
+      return { announce: 'Today', node: h('div', { class: 'stack' }, kids) };
+    }
+    function set(k, v) { req[k] = v; saveRequest(); render(); }
+    kids.push(anchorBlock(T, closet));
+    kids.push(h('div', { class: 'stack' },
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Occasion' }, OCCASIONS.map(function (o) { return chipBtn(o, req.occasion === o, function () { set('occasion', req.occasion === o ? '' : o); }, busy); })),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Weather' }, TEMPS.map(function (t) { return chipBtn(t, req.temp === t, function () { set('temp', req.temp === t ? '' : t); }, busy); }),
+        chipBtn('Rain', req.rain, function () { set('rain', !req.rain); }, busy), chipBtn('Snow', req.snow, function () { set('snow', !req.snow); }, busy)),
+      (function () { var n = h('input', { type: 'text', id: 't-notes', maxlength: '200', placeholder: 'Anything else?', 'aria-label': 'Anything else?', value: req.notes, disabled: busy,
+        oninput: function () { req.notes = n.value; saveRequest(); } }); return n; })()));
+    if (!can) {
+      kids.push(h('p', { class: 'muted' }, 'Add at least a bottom and a pair of shoes to get outfits.'), h('a', { class: 'btn', href: '#quick-add' }, 'Quick add'));
+      kids.push(h('button', { type: 'button', disabled: true }, 'Style me'));
+    } else if (busy) {
+      kids.push(h('div', { class: 'notice', role: 'status' },
+        h('p', null, T.tier === 'default' ? 'Thinking harder… this can take up to a minute. ' + T.elapsed + ' s' : 'Thinking…'),
+        h('button', { type: 'button', onclick: stopStyling }, 'Stop')));
+    } else {
+      kids.push(h('div', { class: 'row' }, h('button', { type: 'button', onclick: function () { styleMe('quick'); } }, T.anchor ? 'Style around this piece' : 'Style me')));
+    }
+    kids.push(h('div', { class: 'row' }, h('a', { class: 'btn secondary', href: '#week' }, 'Plan my week'), h('a', { class: 'btn secondary', href: '#trip' }, 'Pack a trip')));
+    if (T.error && !busy) {
+      kids.push(errorLine(T.error.copy), T.error.hint ? h('p', { class: 'status' }, T.error.hint) : null);
+      if (T.error.action === 'retry') kids.push(h('button', { type: 'button', onclick: function () { styleMe(T.tier, refineOf(T)); } }, 'Try again'));
+      if (T.error.action === 'reload') kids.push(h('button', { type: 'button', onclick: function () { location.reload(); } }, 'Reload'));
+    }
+    var res = T.results;
+    if (res) {
+      var state = R.resultState(res.outfits.length);
+      var body = [];
+      if (T.refining) body.push(h('div', { class: 'row' },
+        h('span', { class: 'pill' }, 'Refining: ' + T.refining.name + ' · “' + T.refining.feedback + '”'),
+        h('button', { type: 'button', class: 'link', 'aria-label': 'Dismiss refining', onclick: function () { T.refining = null; render(); } }, '✕')));
+      if (T.prevResults) body.push(h('button', { type: 'button', class: 'link', id: 't-back', onclick: refineBack }, 'Back'));
+      if (T.hint) body.push(h('p', { class: 'status' }, 'Want this every time? Use Never pair… or add a rule to a category.'));
+      if (state === 'none') body.push(h('p', { class: 'muted' }, 'No suggestion passed your rules. Check items marked Incomplete set or Needs an archived piece, or loosen a rule.'));
+      res.outfits.forEach(function (o) { body.push(outfitCard(o, closet, T.pair)); });
+      if (res.hidden.length) body.push(h('button', { type: 'button', class: 'link', id: 't-hidden', onclick: function () { UI.sheet = 'hidden'; UI.openerId = 't-hidden'; UI.focusId = 'sheet-close'; render(); } }, R.hiddenNote(res.hidden)));
+      if (!busy && !T.error) body.push(h('div', { class: 'row' }, h('button', { type: 'button', class: 'secondary', onclick: function () { styleMe(res.tier, refineOf(T)); } }, 'Try again'),
+        res.tier === 'quick' ? h('button', { type: 'button', class: 'secondary', onclick: function () { styleMe('default', refineOf(T)); } }, 'Think harder') : null));
+      kids.push(h('div', { class: 'stack' + (busy ? ' dim' : ''), 'aria-live': 'polite' }, body));
+    }
+    return { announce: res ? res.outfits.length + ' outfits' : 'Today', node: h('div', { class: 'stack' }, kids) };
+  }
+
+  // ---- Saved (G8): re-checked on every render; failing outfits collapse into "Out of date" --------------------------------------
+  function savedView(closet) {
+    var T = todayState(), cs = R.checkSaved(closet);
+    var kids = [h('h1', null, 'Saved')];
+    if (!cs.passing.length && !cs.outOfDate.length) kids.push(h('p', { class: 'muted' }, 'Outfits you save show up here.'));
+    var favs = cs.passing.filter(R.isFavourite), others = cs.passing.filter(function (o) { return !R.isFavourite(o); });
+    favs.concat(others).forEach(function (o) {
+      var nm = h('input', { type: 'text', id: 'sv-name-' + o.id, value: o.name, maxlength: '80', 'aria-label': 'Outfit name', onchange: function () {
+        var v = nm.value.trim(); if (!v || v === o.name) { nm.value = o.name; return; }
+        runOps([{ kind: 'update', path: 'outfits/' + o.id, data: { name: v.slice(0, 80) } }]).catch(function () { toast("Couldn't save. Check your connection."); }); } });
+      var inPair = T.pair && T.pair.key === o.id;
+      kids.push(h('article', { class: 'outfit' }, collageNode(o.itemIds, closet), R.isFavourite(o) ? h('span', { class: 'pill' }, '★ Favourite') : null, nm, o.why ? h('p', { class: 'why' }, o.why) : null, wearLine(o),
+        pairBanner(o, T.pair), itemChips(o, closet, 'saved', T.pair),
+        inPair ? null : h('div', { class: 'row' }, wearControls(o, {}), h('button', { type: 'button', class: 'secondary', onclick: function () { startPair(o, 'saved'); } }, 'Never pair…'), deleteBtn(o))));
+    });
+    if (cs.outOfDate.length) {
+      var det = h('details', null, h('summary', { class: 'label' }, 'Out of date (' + cs.outOfDate.length + ')'));
+      cs.outOfDate.forEach(function (x) {
+        det.appendChild(h('div', { class: 'stack', style: 'padding:8px 0' }, h('p', { class: 'label' }, x.outfit.name), h('p', null, x.names.join(' + ')),
+          x.messages.map(function (m) { return h('p', { class: 'status' }, m); }),
+          h('div', { class: 'row' }, rebuildId(x.outfit, closet) ? h('button', { type: 'button', onclick: function () { startAnchor(rebuildId(x.outfit, closetNow())); } }, 'Rebuild') : null, deleteBtn(x.outfit))));
+      });
+      kids.push(det);
+    }
+    return { announce: 'Saved', node: h('div', { class: 'stack' }, kids) };
+  }
+  function rebuildId(o, closet) { var ids = arrOf(o.itemIds); for (var i = 0; i < ids.length; i++) if (R.usable(ids[i], closet).ok) return ids[i]; return ''; }   // the first piece that can still be styled
+  var confirmDel = {};
+  function deleteBtn(o) {
+    var asking = !!confirmDel[o.id];
+    return h('button', { type: 'button', class: 'secondary', onclick: function () {
+      if (!asking) { confirmDel[o.id] = true; render(); setTimeout(function () { delete confirmDel[o.id]; render(); }, 4000); return; }
+      delete confirmDel[o.id];
+      runOps([{ kind: 'delete', path: 'outfits/' + o.id }]).then(function () { toast('Deleted.'); }, function () { toast("Couldn't delete. Check your connection."); });
+    } }, asking ? 'Confirm delete' : 'Delete');
+  }
+
+  // ---- Wear log (Today and Saved) -------------------------------------------------------------------------------------------------
+  function savedOutfitOf(ids, closet) { var key = R.outfitKey(ids), l = closet.outfits || []; for (var i = 0; i < l.length; i++) if (R.outfitKey(l[i].itemIds) === key) return l[i]; return null; }
+  function agoText(ms) { var d = Math.floor((Date.now() - ms) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+  function wearLine(o) { var st = R.wearStats(o); return st.count ? h('p', { class: 'status' }, 'Worn ' + st.count + '× · last ' + agoText(st.last)) : null; }
+  function wearControls(o, request) {
+    var k = o.key || o.id;
+    if (UI.wearAsk !== k) return h('button', { type: 'button', class: 'secondary', onclick: function () { UI.wearAsk = k; render(); } }, 'Wore this');
+    return h('span', { class: 'row', role: 'group', 'aria-label': 'How did it feel?' },
+      [['great', 'Loved it'], ['fine', 'Fine'], ['meh', 'Not great']].map(function (f) { return h('button', { type: 'button', class: f[0] === 'great' ? '' : 'secondary', onclick: function () { logWear(o, f[0], request); } }, f[1]); }),
+      h('button', { type: 'button', class: 'link', onclick: function () { UI.wearAsk = ''; render(); } }, 'Cancel'));
+  }
+  function logWear(o, feel, request) {
+    UI.wearAsk = '';
+    var p = R.planWear(o, request || {}, closetNow(), { feel: feel });
+    if (p.blocked) { toast(p.blocked); return; }
+    var at = p.outfit.wears[p.outfit.wears.length - 1].at;
+    runOps(p.ops).then(function () { toast(p.saved ? 'Saved and logged.' : 'Logged.', { label: 'Undo', fn: function () { undoWear(p.outfit, at, p.saved); } }); },
+      function () { toast("Couldn't save. Check your connection."); });
+    render();
+  }
+  function undoWear(outfit, at, wasNew) {
+    var ops = wasNew ? [{ kind: 'delete', path: 'outfits/' + outfit.id }] : R.planUnwear(outfit, at).ops;
+    runOps(ops).then(function () { toast('Undone.'); }, function () { toast("Couldn't undo. Check your connection."); });
+  }
+
+  // ---- Insights: favourites, pieces not worn lately, gaps -------------------------------------------------------------------------
+  function insightsView(closet) {
+    var kids = [h('div', { class: 'row between' }, h('h1', null, 'Insights'), h('a', { class: 'btn secondary', href: '#closet' }, 'Back to closet'))];
+    var favs = (closet.outfits || []).filter(R.isFavourite).sort(function (a, b) { return R.wearStats(b).count - R.wearStats(a).count; });
+    kids.push(h('h2', null, 'Favourites'));
+    if (!favs.length) kids.push(h('p', { class: 'muted' }, 'An outfit becomes a favourite after you have worn it 3 times and not called it "Not great" every time. Use Wore this on Today or Saved.'));
+    favs.forEach(function (o) { kids.push(h('div', { class: 'stack', style: 'gap:2px' }, h('p', { class: 'label' }, '★ ' + o.name), wearLine(o), h('p', { class: 'status' }, o.itemIds.map(function (id) { var it = findItem(closet, id); return it ? it.name : '(deleted piece)'; }).join(' + ')))); });
+    var au = R.unwornAudit(closet, Date.now());
+    kids.push(h('h2', null, 'Not worn lately'));
+    if (!au.hasLog) kids.push(h('p', { class: 'muted' }, 'Nothing logged yet. Tap Wore this on an outfit and this list starts to fill in.'));
+    else {
+      kids.push(h('p', { class: 'status' }, au.enough ? 'Pieces not worn in the last 90 days, from ' + au.logDays + ' days of logged outfits.'
+        : 'Your log has run ' + au.logDays + ' days, so this only shows pieces missing from the outfits you logged so far. It becomes a true 90-day list at day 90.'));
+      var lim = UI.insLimit || 15;
+      if (!au.rows.length) kids.push(h('p', { class: 'muted' }, 'Every piece shows up in a logged outfit.'));
+      au.rows.slice(0, lim).forEach(function (r) { kids.push(h('p', null, h('a', { href: '#item-' + r.id }, r.name), h('span', { class: 'status' }, r.daysSince == null ? ' · never logged' : ' · last worn ' + r.daysSince + ' days ago'))); });
+      if (au.rows.length > lim) kids.push(h('button', { type: 'button', class: 'secondary', onclick: function () { UI.insLimit = lim + 15; render(); } }, 'Show more (' + (au.rows.length - lim) + ' left)'));
+    }
+    var sizes = R.sizeByBrand(closet);
+    kids.push(h('h2', null, 'Your sizes'));
+    if (!sizes.length) kids.push(h('p', { class: 'muted' }, 'Add a Size to your pieces (in the piece editor) and your usual size per brand shows up here and in Check a piece.'));
+    sizes.forEach(function (s) { kids.push(h('p', null, h('b', null, s.brand + ': ' + s.size), h('span', { class: 'status' }, ' · ' + s.count + ' piece' + (s.count === 1 ? '' : 's') + (s.mixed ? ', varies by piece' : '')))); });
+    var gaps = R.gapAudit(closet);
+    kids.push(h('h2', null, 'Gaps in the closet'));
+    if (!gaps.length) kids.push(h('p', { class: 'muted' }, 'No obvious gaps. Shoes, layers and belts all cover each other.'));
+    gaps.forEach(function (g) { kids.push(h('p', null, g)); });
+    kids.push(h('a', { class: 'btn', href: '#check' }, 'Check a piece before you buy it'));
+    return { announce: 'Insights', node: h('div', { class: 'stack' }, kids) };
+  }
+
+  // ---- Check a piece: photo in, Buy / Only if / Skip out ------------------------------------------------------------------------
+  function checkState() { if (!UI.check) UI.check = { phase: 'idle', note: '', error: '', res: null, url: '', ac: null }; return UI.check; }
+  async function runCheck(file) {
+    var K = checkState(), closet = closetNow();
+    if (!App.sample) return;
+    var bp = R.buildPurchasePrompt(closet, K.note);
+    if (bp.empty) { K.error = 'Add some pieces to your closet first.'; render(); return; }
+    if (bp.tooLarge) { K.error = 'Your closet is too large to compare in one go.'; render(); return; }
+    if (K.url) URL.revokeObjectURL(K.url);
+    K.url = URL.createObjectURL(file); K.phase = 'thinking'; K.error = ''; K.res = null; K.ac = new AbortController(); render();
+    try {
+      var lim = await App.sample.limits().catch(function () { return null; });
+      if (!lim || !lim.images) throw { code: 'not_granted' };
+      var bmp = await decode(file), blob = await encode(scaleToCanvas(bmp, 1024), 'image/jpeg', 0.85); if (bmp.close) bmp.close();
+      var json = await App.sample.json(bp.prompt, { images: [blob], modelTier: 'quick', cache: false, signal: K.ac.signal });
+      var r = R.parsePurchaseReply(json, bp.aliasToId);
+      if (!r.ok) throw { code: 'bad_reply' };
+      K.res = r;
+    } catch (e) { K.error = R.purchaseErrorCopy(e && e.code); K.res = null; }
+    K.phase = K.error || K.res ? 'done' : 'idle'; K.ac = null; render();
+  }
+  function sizeLine(r, K, closet) { var s = R.sizeHint((r.brand || '') + ' ' + (K.note || ''), closet); return s ? h('p', null, 'Your usual size in ' + s.brand + ': ', h('b', null, s.size), s.mixed ? h('span', { class: 'status' }, ' (varies by piece)') : null) : null; }
+  function checkView(closet) {
+    var K = checkState(), busy = K.phase === 'thinking';
+    var kids = [h('div', { class: 'row between' }, h('h1', null, 'Check a piece'), h('a', { class: 'btn secondary', href: '#closet' }, 'Back to closet')),
+      h('p', { class: 'muted' }, 'Photograph something you are thinking of buying. Claude compares it with your closet and says Buy, Only if, or Skip.')];
+    if (!App.sample) { kids.push(h('div', { class: 'notice' }, h('p', null, 'Checking a piece needs permission to ask Claude.'), h('button', { type: 'button', onclick: openPermissions }, 'Permissions'))); return { announce: 'Check a piece', node: h('div', { class: 'stack' }, kids) }; }
+    kids.push((function () { var n = h('input', { type: 'text', id: 'ck-note', maxlength: '200', placeholder: 'Anything to add? (brand, price, colour)', 'aria-label': 'Note', value: K.note, disabled: busy, oninput: function () { K.note = n.value; } }); return n; })());
+    if (busy) kids.push(h('div', { class: 'notice', role: 'status' }, h('p', null, 'Looking at it…'), h('button', { type: 'button', onclick: function () { if (K.ac) K.ac.abort(); } }, 'Stop')));
+    else kids.push(h('div', { class: 'row' }, fileInput('ck-photo', false, function (f) { runCheck(f[0]); }, K.res || K.error ? 'Check another photo' : 'Choose a photo')));
+    if (K.url) kids.push(h('div', { class: 'mat' }, h('img', { src: K.url, alt: 'The piece you photographed', style: 'max-width:100%;max-height:320px;display:block;margin:0 auto' })));
+    if (K.error && !busy) kids.push(errorLine(K.error));
+    var r = K.res;
+    if (r && !busy) {
+      kids.push(h('div', { class: 'stack', 'aria-live': 'polite' },
+        h('div', { class: 'row' }, h('span', { class: 'pill' }, r.label), h('b', null, r.item || 'This piece')),
+        r.slot || r.colors.length ? h('p', { class: 'status' }, [r.slot ? R.SLOT_LABEL[r.slot] : '', r.colors.join(', ')].filter(Boolean).join(' · ')) : null,
+        h('p', null, r.reason), r.condition ? h('p', null, 'Only if ' + r.condition.replace(/^only if\s+/i, '')) : null,
+        sizeLine(r, K, closet),
+        r.pairsWith.length ? h('div', { class: 'stack' }, h('p', { class: 'label' }, 'Goes with ' + r.pairsWith.length + ' of your pieces'), h('div', { class: 'grid' }, r.pairsWith.map(function (id) { var it = findItem(closet, id); return it ? tile(it, closet) : null; }))) : null,
+        r.overlaps.length ? h('div', { class: 'stack' }, h('p', { class: 'label' }, 'You already own something similar'), h('div', { class: 'grid' }, r.overlaps.map(function (id) { var it = findItem(closet, id); return it ? tile(it, closet) : null; }))) : null,
+        h('p', { class: 'status' }, "This is Claude's read of the photo. The rules checker does not look at it, and nothing is saved.")));
+    }
+    return { announce: 'Check a piece', node: h('div', { class: 'stack' }, kids) };
+  }
+
+  // ---- Plan my week and Pack a trip: one request for the whole plan, every outfit re-checked ---------------------------------------------
+  // S: the screen's state {phase, mode, results, error, ctrl, hide}. build(closet, mode) -> prompt bundle; parse(json, bundle, closet) -> results.
+  async function runPlan(S, build, parse) {
+    if (S.phase === 'thinking' || !App.sample) return;
+    var closet = closetNow();
+    if (!R.canStyle(closet)) { S.error = { copy: 'Add at least a bottom and a pair of shoes first.', action: 'none' }; render(); return; }
+    S.error = null;
+    if (S.mode == null) { var lim = await App.sample.limits().catch(function () { return null; }); S.mode = lim && lim.tools ? 'tool' : 'oneshot'; }
+    var bp = build(closet, S.mode);
+    if (bp.empty) { S.error = { copy: 'Pick at least one day.', action: 'none' }; render(); return; }
+    if (bp.tooLarge) { S.error = R.errorAction('prompt_too_large'); render(); return; }
+    S.phase = 'thinking'; S.ctrl = new AbortController(); S.results = null; render();
+    var opts = { modelTier: 'default', signal: S.ctrl.signal, cache: false };
+    if (S.mode === 'tool') {
+      opts.tools = [{ name: 'check_outfits',
+        description: "Checks candidate outfits against the owner's hard rules. Input {outfits:[[itemId,...],...]} (1-14 outfits). Returns [{ok, violations:[{rule,message}]}] in the same order. Call it before answering.",
+        inputSchema: { type: 'object', properties: { outfits: { type: 'array', items: { type: 'array', items: { type: 'string' } } } }, required: ['outfits'] },
+        execute: function (inp) { return R.checkBatch(inp && inp.outfits, bp.aliasToId, closetNow(), { max: 14 }); } }];
+    }
+    try { var json = await App.sample.json(bp.prompt, opts); S.results = parse(json, bp, closetNow()); }
+    catch (e) {
+      var act = R.errorAction(e && e.code);
+      if (act.hideStyling) S.hide = true;
+      if (act.switchToOneShot) S.mode = 'oneshot';
+      if (!act.silent) S.error = act;
+    } finally { S.phase = 'idle'; S.ctrl = null; render(); }
+  }
+  function planNotes(S) { return [S.notes, S.wx && S.wx.notes].filter(Boolean).join(' | '); }   // the owner's plans, then the day-by-day weather
+  function planShell(title, kids) {
+    return h('div', { class: 'stack' }, h('div', { class: 'row between' }, h('h1', null, title), h('a', { class: 'btn secondary', href: '#today' }, 'Back to Today')), kids);
+  }
+  function planBusy(S) { return h('div', { class: 'notice', role: 'status' }, h('p', null, 'Planning… this can take up to a minute.'), h('button', { type: 'button', onclick: function () { if (S.ctrl) S.ctrl.abort(); } }, 'Stop')); }
+  function planError(S, again) {
+    return S.error ? [errorLine(S.error.copy), S.error.hint ? h('p', { class: 'status' }, S.error.hint) : null, S.error.action === 'retry' ? h('button', { type: 'button', onclick: again }, 'Try again') : null] : null;
+  }
+  function planNeedsPermission() { return h('div', { class: 'notice' }, h('p', null, 'Planning needs permission to ask Claude.'), h('button', { type: 'button', onclick: openPermissions }, 'Permissions')); }
+  function weatherChips(S, busy) {
+    return h('div', { class: 'chips', role: 'group', 'aria-label': 'Weather' }, TEMPS.map(function (t) { return chipBtn(t, S.temp === t, function () { S.temp = S.temp === t ? '' : t; render(); }, busy); }),
+      chipBtn('Rain', S.rain, function () { S.rain = !S.rain; render(); }, busy));
+  }
+  function notesInput(S, id, busy) { var n = h('input', { type: 'text', id: id, maxlength: '200', placeholder: 'Plans? e.g. nice dinner Friday, hike Saturday', 'aria-label': 'Plans and notes', value: S.notes, disabled: busy, oninput: function () { S.notes = n.value; } }); return n; }
+  function saveDay(r) {
+    var plan = R.planSaveOutfit({ name: r.name, itemIds: r.itemIds, why: r.why }, { occasion: r.occasion || '' }, closetNow());
+    if (plan.duplicate) { toast('Saved.'); return; }
+    if (plan.blocked) { toast(plan.blocked); return; }
+    runOps(plan.ops).then(function () { toast('Saved.'); }, function () { toast("Couldn't save. Check your connection."); });
+  }
+  function dayCard(r, closet, title) {
+    var saved = r.ok && R.savedKeys(closet).has(R.outfitKey(r.itemIds));
+    if (!r.ok) return h('article', { class: 'outfit' }, h('h3', null, title), r.messages.map(function (m) { return h('p', { class: 'status' }, m); }));
+    return h('article', { class: 'outfit' }, h('h3', null, title), collageNode(r.itemIds, closet), h('p', { class: 'label' }, r.name), r.why ? h('p', { class: 'why' }, r.why) : null,
+      h('div', { class: 'row' }, r.itemIds.map(function (id) { return h('span', { class: 'pill' }, itemName(closet, id)); })),
+      h('div', { class: 'row' }, h('button', { type: 'button', disabled: saved, onclick: function () { saveDay(r); } }, saved ? 'Saved' : 'Save')));
+  }
+
+  // Weather for a place and dates: the page asks Open-Meteo directly; where the artifact blocks that, the desktop browser reads the same JSON page.
+  function todayIso() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  async function getJsonFrom(url) {
+    try { var r = await fetch(url); if (r.ok) return await r.json(); } catch (e) { /* blocked or offline: try the browser */ }
+    if (App.canReadLinks) {
+      try {
+        var text = await openAndRead(url, 2, 2, 30000), i = text.indexOf('{'), j = text.lastIndexOf('}');
+        if (i >= 0 && j > i) return JSON.parse(text.slice(i, j + 1));
+      } catch (e2) { /* fall through */ }
+    }
+    throw { code: 'no_weather' };
+  }
+  async function loadWeather(S, place, startIso, days) {
+    if (S.wxBusy) return;
+    S.wxError = ''; S.wxBusy = true; render();
+    try {
+      if (!String(place || '').trim()) throw { code: 'no_place' };
+      var g = R.parseGeocode(await getJsonFrom(R.geocodeUrl(place)), place);
+      if (!g) throw { code: 'no_place' };
+      var rq = R.weatherRequest(g.lat, g.lon, startIso, days, todayIso());
+      if (!rq) throw { code: startIso ? 'past' : 'no_date' };
+      var wx = R.summarizeWeather(await getJsonFrom(rq.url), { typical: rq.typical });
+      if (!wx) throw { code: 'no_weather' };
+      wx.place = g.name; S.wx = wx; S.temp = wx.temp; S.rain = wx.rain;   // the chips follow the numbers and stay editable
+    } catch (e) { S.wx = null; S.wxError = R.weatherErrorCopy(e && e.code); }
+    S.wxBusy = false; render();
+  }
+  function weatherBlock(S, id, startIso, days, busy) {
+    var place = h('input', { type: 'text', id: id + '-place', maxlength: '80', placeholder: 'Where? e.g. Paris, France', 'aria-label': 'Where are you going', value: S.place || '', disabled: busy || S.wxBusy,
+      oninput: function () { S.place = place.value; }, onkeydown: function (e) { if (e.key === 'Enter') loadWeather(S, S.place, startIso(), days()); } });
+    return h('div', { class: 'stack' }, place,
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'secondary', id: id + '-wx', disabled: busy || S.wxBusy, onclick: function () { loadWeather(S, S.place, startIso(), days()); } }, S.wxBusy ? 'Getting the weather…' : 'Get the weather')),
+      S.wx ? h('p', { class: 'status', 'aria-live': 'polite' }, S.wx.place + ': ' + S.wx.text + '. Weather chips set below.') : null, S.wxError ? errorLine(S.wxError) : null);
+  }
+  function weekState() {
+    if (!UI.week) {
+      var d0 = new Date().getDay();
+      UI.week = { days: R.dayLabels(new Date(), 7).map(function (l, i) { var dow = (d0 + i) % 7; return { label: l, occasion: dow === 0 || dow === 6 ? 'Casual' : 'Work' }; }),
+        temp: '', rain: false, notes: '', phase: 'idle', mode: null, results: null, error: null, ctrl: null, hide: false };
+    }
+    return UI.week;
+  }
+  function planWeek() {
+    var S = weekState();
+    runPlan(S, function (closet, mode) { return R.buildWeekPrompt(S.days, { temp: S.temp, rain: S.rain }, planNotes(S), closet, { mode: mode }); }, R.parseWeek);
+  }
+  function weekView(closet) {
+    var S = weekState(), busy = S.phase === 'thinking', kids = [];
+    if (!App.sample || S.hide) return { announce: 'Plan my week', node: planShell('Plan my week', planNeedsPermission()) };
+    kids.push(h('p', { class: 'muted' }, 'Pick what each day needs. You get one outfit per day, with no repeats and no same bottom or shoes two days running.'));
+    S.days.forEach(function (d) {
+      var sel = h('select', { id: 'wk-' + d.label, 'aria-label': d.label + ' occasion', disabled: busy, onchange: function () { d.occasion = sel.value; } },
+        h('option', { value: '' }, 'Day off'), OCCASIONS.map(function (o) { return h('option', { value: o }, o); }));
+      sel.value = d.occasion;
+      kids.push(h('label', { class: 'row' }, h('span', { style: 'min-width:3rem' }, d.label), sel));
+    });
+    kids.push(weatherBlock(S, 'wk', function () { return todayIso(); }, function () { return 7; }, busy));
+    kids.push(weatherChips(S, busy), notesInput(S, 'wk-notes', busy));
+    if (busy) kids.push(planBusy(S));
+    else kids.push(h('div', { class: 'row' }, h('button', { type: 'button', id: 'wk-go', onclick: planWeek }, S.results ? 'Plan again' : 'Plan my week')));
+    kids.push(planError(S, planWeek));
+    if (S.results && !busy) {
+      var okN = S.results.filter(function (r) { return r.ok; }).length;
+      kids.push(h('p', { class: 'status', 'aria-live': 'polite' }, okN + ' of ' + S.results.length + ' days planned.'));
+      S.results.forEach(function (r) { kids.push(dayCard(r, closet, r.label + (r.occasion ? ' · ' + r.occasion : ''))); });
+    }
+    return { announce: 'Plan my week', node: planShell('Plan my week', kids) };
+  }
+
+  function tripState() {
+    if (!UI.trip) UI.trip = { days: 3, temp: '', rain: false, occasions: [], notes: '', phase: 'idle', mode: null, results: null, error: null, ctrl: null, hide: false };
+    return UI.trip;
+  }
+  function planTrip() {
+    var S = tripState();
+    runPlan(S, function (closet, mode) { return R.buildTripPrompt({ days: S.days, temp: S.temp, rain: S.rain, occasions: S.occasions, notes: planNotes(S) }, closet, { mode: mode }); }, R.parseTrip);
+  }
+  function tripView(closet) {
+    var S = tripState(), busy = S.phase === 'thinking', kids = [];
+    if (!App.sample || S.hide) return { announce: 'Pack a trip', node: planShell('Pack a trip', planNeedsPermission()) };
+    kids.push(h('p', { class: 'muted' }, 'Say how long you are away. You get the fewest pieces that make a different outfit every day, as a packing list.'));
+    var dsel = h('select', { id: 'tr-days', 'aria-label': 'Days', disabled: busy, onchange: function () { S.days = Number(dsel.value); } },
+      Array.from({ length: 14 }, function (_, i) { return h('option', { value: String(i + 1) }, (i + 1) + (i === 0 ? ' day' : ' days')); }));
+    dsel.value = String(S.days);
+    kids.push(h('label', { class: 'row' }, h('span', { style: 'min-width:3rem' }, 'Length'), dsel));
+    kids.push(h('div', { class: 'chips', role: 'group', 'aria-label': 'Occasions' }, OCCASIONS.filter(function (o) { return o !== 'Travel'; }).map(function (o) {
+      return chipBtn(o, S.occasions.indexOf(o) >= 0, function () { var i = S.occasions.indexOf(o); if (i >= 0) S.occasions.splice(i, 1); else S.occasions.push(o); render(); }, busy); })));
+    var sd = h('input', { type: 'date', id: 'tr-start', min: todayIso(), value: S.start || todayIso(), 'aria-label': 'First day', disabled: busy, onchange: function () { S.start = sd.value; S.wx = null; } });
+    kids.push(h('label', { class: 'row' }, h('span', { style: 'min-width:3rem' }, 'From'), sd));
+    kids.push(weatherBlock(S, 'tr', function () { return S.start || todayIso(); }, function () { return S.days; }, busy));
+    kids.push(weatherChips(S, busy), notesInput(S, 'tr-notes', busy));
+    if (busy) kids.push(planBusy(S));
+    else kids.push(h('div', { class: 'row' }, h('button', { type: 'button', id: 'tr-go', onclick: planTrip }, S.results ? 'Pack again' : 'Pack my trip')));
+    kids.push(planError(S, planTrip));
+    var res = S.results;
+    if (res && !busy) {
+      var okN = res.rows.filter(function (r) { return r.ok; }).length;
+      kids.push(h('div', { class: 'stack', 'aria-live': 'polite' }, h('h2', null, 'Pack ' + res.count + ' piece' + (res.count === 1 ? '' : 's')), h('p', { class: 'status' }, 'Makes ' + okN + ' of ' + res.rows.length + ' outfits.'),
+        res.tip ? h('p', null, res.tip) : null));
+      res.packing.forEach(function (g) {
+        var over = res.limits && ((g.slot === 'shoes' && g.ids.length > res.limits.shoes) || (g.slot === 'bottom' && g.ids.length > res.limits.bottoms));
+        kids.push(h('div', { class: 'stack' }, h('p', { class: 'label' }, g.label + ' (' + g.ids.length + ')'),
+          over ? h('p', { class: 'status' }, 'More than the ' + (g.slot === 'shoes' ? res.limits.shoes : res.limits.bottoms) + ' suggested for ' + S.days + ' days. Drop the one you wear least.') : null,
+          h('div', { class: 'grid' }, g.ids.map(function (id) { var it = findItem(closet, id); return it ? tile(it, closet) : null; }))));
+      });
+      kids.push(h('h2', null, 'Outfits'));
+      res.rows.forEach(function (r) { kids.push(dayCard(Object.assign({}, r, { occasion: '' }), closet, 'Day ' + r.label)); });
+    }
+    return { announce: 'Pack a trip', node: planShell('Pack a trip', kids) };
+  }
+
+  // ---- sheets ----------------------------------------------------------------------------------------------------------------------
+  function closeSheet() { UI.sheet = null; UI.focusId = UI.openerId || ''; render(); }
+  function sheetShell(title, kids) {
+    return h('div', null, h('div', { class: 'scrim', onclick: closeSheet }),
+      h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sheet-title' }, h('div', { class: 'in' }, h('h2', { id: 'sheet-title' }, title), kids)));
+  }
+  function sheetNode(closet) {
+    var T = todayState(), res = T.results;
+    if (UI.sheet === 'hidden') {
+      if (!res) return null;
+      var model = R.hiddenSheetModel(res.hidden, closet);
+      var group = function (rows) { return rows.map(function (r) { return h('div', { class: 'stack' }, h('p', { class: 'label' }, r.names.join(' + ')), r.messages.map(function (m) { return h('p', { class: 'status' }, m); })); }); };
+      return sheetShell('Hidden suggestions', [
+        model.rules.length ? h('div', { class: 'stack' }, h('p', { class: 'label' }, 'Broke your rules'), group(model.rules)) : null,
+        model.integrity.length ? h('div', { class: 'stack' }, h('p', { class: 'label' }, res.outfits.length >= 3 ? 'Claude mixed up some pieces' : "Used pieces that don't exist"), group(model.integrity)) : null,
+        h('button', { type: 'button', id: 'sheet-close', onclick: closeSheet }, 'Close')]);
+    }
+    if (UI.sheet === 'pair') {
+      var p = T.pair; if (!p || p.picks.length !== 2) return null;
+      var names = p.picks.map(function (id) { return itemName(closet, id); });
+      return sheetShell('Never pair', [
+        h('p', null, 'Never pair ' + names[0] + ' and ' + names[1] + '?' + (p.where === 'today' ? ' This outfit will be removed.' : '')),
+        h('div', { class: 'row' }, h('button', { type: 'button', id: 'pair-confirm', onclick: confirmPair }, 'Never pair'),
+          h('button', { type: 'button', class: 'secondary', onclick: function () { p.picks = []; UI.sheet = null; render(); } }, 'Cancel'))]);
+    }
+    if (UI.sheet === 'refine') {
+      var d = T.refineDraft, o = res && res.outfits.filter(function (x) { return x.key === d.key; })[0]; if (!o) return null;
+      var txt = h('input', { type: 'text', id: 'refine-text', maxlength: '200', placeholder: 'What should change?', 'aria-label': 'What should change?', value: d.text,
+        oninput: function () { d.text = txt.value; var b = document.getElementById('refine-go'); if (b) b.disabled = !R.refineFeedback(d.chips, d.text); } });
+      return sheetShell('Refine this outfit', [
+        h('p', { class: 'muted' }, o.itemIds.map(function (id) { return itemName(closet, id); }).join(' + ')),
+        h('div', { class: 'chips', role: 'group', 'aria-label': 'Quick changes' }, R.REFINE_CHIPS.map(function (c) {
+          return chipBtn(c, d.chips.indexOf(c) >= 0, function () { d.chips = d.chips.indexOf(c) >= 0 ? d.chips.filter(function (x) { return x !== c; }) : d.chips.concat([c]); UI.focusId = ''; render(); });
+        })), txt,
+        h('div', { class: 'row' }, h('button', { type: 'button', id: 'refine-go', disabled: !R.refineFeedback(d.chips, d.text), onclick: startRefine }, 'Refine'),
+          h('button', { type: 'button', class: 'secondary', id: 'sheet-close', onclick: closeSheet }, 'Cancel'))]);
+    }
+    if (UI.sheet === 'swap') {
+      var s = T.swap, card = res && res.outfits.filter(function (x) { return x.key === s.key; })[0]; if (!card) return null;
+      var alts = R.rankSwaps(card.itemIds, s.itemId, closet, { anchorId: T.anchor ? T.anchor.id : undefined });
+      var opt = function (id, current) {
+        var it = findItem(closet, id);
+        return h('button', { type: 'button', class: 'tile', disabled: current, 'aria-label': (current ? 'Current piece: ' : 'Swap in ') + (it ? it.name : ''), onclick: function () { doSwap(card, s.itemId, id); } },
+          thumbCell(id, closet), h('span', { class: 'nm' }, (it ? it.name : '') + (current ? ' (current)' : '')));
+      };
+      return sheetShell('Swap piece', [
+        h('div', { class: 'grid' }, opt(s.itemId, true), alts.map(function (id) { return opt(id, false); })),
+        alts.length ? null : h('p', { class: 'muted' }, 'No other piece fits your rules here.'),
+        h('button', { type: 'button', id: 'sheet-close', onclick: closeSheet }, 'Close')]);
+    }
+    return null;
+  }
+  function withTabs(v, active) {
+    return { announce: v.announce, node: h('div', { class: 'stack' }, v.node, h('div', { class: 'spacer', 'aria-hidden': 'true' }),
+      h('nav', { class: 'tabs', 'aria-label': 'Main' },
+        h('a', { href: '#today', 'aria-current': active === 'today' ? 'page' : null }, 'Today'),
+        h('a', { href: '#closet', 'aria-current': active === 'closet' ? 'page' : null }, 'Closet'),
+        h('a', { href: '#saved', 'aria-current': active === 'saved' ? 'page' : null }, 'Saved'))) };
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && UI.sheet) closeSheet(); });
+
+  // ---- Product links: read a page in the desktop browser, audit every piece ------------------------------------------------------
+  var BROWSER = 'host:claude_browser';
+  function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  // The desktop browser is a "host" server: it exists only inside the Claude desktop app, and only for the owner.
+  async function detectBrowser() {
+    try {
+      var mcp = await window.claude.use('mcp');
+      if (!mcp) return;
+      var list = await mcp.listTools(BROWSER);
+      var s = (list.servers || []).filter(function (x) { return x.server === BROWSER; })[0];
+      var names = s ? (s.tools || []).map(function (t) { return t.name; }) : [];
+      if (names.indexOf('preview_start') >= 0 && names.indexOf('get_page_text') >= 0) {
+        App.mcp = mcp; App.canReadLinks = true;
+        App.canScreenshot = names.indexOf('computer') >= 0;
+        try { var lim = App.sample ? await App.sample.limits() : null; App.canSeeImages = !!(lim && lim.images); } catch (e2) { App.canSeeImages = false; }   // images need the viewer's OK for this page
+        render();
+      }
+    } catch (e) { /* no host bridge: the browser, the closet and styling all still work */ }
+  }
+  function base64ToBlob(b64, type) {
+    var bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: type });
+  }
+  // The page can not download a shop's image, so: screenshot the tab, ask Claude where the garment-only photo is
+  // (fractions of the screenshot; scrolling down twice if it is not on screen), crop it. Resolves a JPEG Blob; rejects {code:'no_photo'} when it can not be found.
+  async function capturePagePhoto(name, signal) {
+    var fallback = null;   // a photo with a person in it is never used: the garment alone is the point
+    for (var shotNo = 0; shotNo < 3; shotNo++) {
+      var img = R.firstImageBlock(await App.mcp.callTool(BROWSER, 'computer', { action: 'screenshot' }, { cache: false }));
+      if (!img) throw { code: 'no_photo' };
+      var shot = base64ToBlob(img.data, img.mimeType), bmp = await createImageBitmap(shot), json, sw = bmp.width, sh = bmp.height;
+      try { json = await App.sample.json(R.buildPhotoPrompt(name), { images: [shot], modelTier: 'quick', cache: false, signal: signal }); }
+      catch (e) { if (bmp.close) bmp.close(); throw { code: e && e.code, fromSample: true }; }
+      var box = R.parsePhotoBox(json, bmp.width, bmp.height);
+      if (box && R.photoAlone(json)) {
+        var c = document.createElement('canvas'); c.width = box.w; c.height = box.h;
+        var cg = c.getContext('2d'); cg.drawImage(bmp, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+        if (bmp.close) bmp.close();
+        var px = cg.getImageData(0, 0, box.w, box.h);
+        if (R.removeBackdrop(px.data, box.w, box.h).changed) { cg.putImageData(px, 0, 0); return encode(tidyCutout(c).canvas, 'image/webp', 0.9); }
+        return encode(c, 'image/jpeg', 0.92);
+      }
+      if (bmp.close) bmp.close();
+      if (box) fallback = true;
+      if (shotNo < 2) {   // not on screen yet: scroll the page down and look again
+        await App.mcp.callTool(BROWSER, 'computer', { action: 'scroll', coordinate: [Math.round(sw / 2), Math.round(sh / 2)], scroll_direction: 'down', scroll_amount: 6 }, { cache: false });
+        await sleep(800);
+      }
+    }
+    throw { code: fallback ? 'only_model' : 'no_photo' };
+  }
+  // Best effort: a failed photo never fails the piece. Sets res.photo (Blob) or res.photoError (copy for the owner).
+  async function attachPagePhoto(res, signal) {
+    res.photo = null; res.photoError = '';
+    if (!App.canScreenshot || !App.canSeeImages) { res.photoError = R.photoErrorCopy('photo-unavailable'); return res; }
+    try { res.photo = await capturePagePhoto(res.item.name, signal); }
+    catch (e) { res.photoError = R.photoErrorCopy(e && e.code, e && e.fromSample); }
+    return res;
+  }
+  function pageText(result) {
+    var raw = typeof result.payload === 'string' ? result.payload
+      : (result.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
+    return R.cleanPageText(raw);   // drops the tool's header and its list of the viewer's other open tabs
+  }
+  // Open the product page in its own browser tab, read its text, have Claude extract the facts. Resolves {item, matchedType, needsCategory}.
+  // Open a URL in the browser's own tab and return its text (the tool's header and its list of other tabs removed).
+  async function openAndRead(url, minChars, tries, maxChars) {
+    await App.mcp.callTool(BROWSER, 'preview_start', { url: url });   // the first call asks the owner to allow the browser for this page
+    var text = '';
+    for (var i = 0; i < tries; i++) {
+      await sleep(2500);   // let the page load
+      text = pageText(await App.mcp.callTool(BROWSER, 'get_page_text', { max_chars: maxChars }, { cache: false }));
+      if (text.replace(/\s+/g, ' ').trim().length >= minChars) break;
+    }
+    return text;
+  }
+  var HARD_STOPS = /^(approval_required|not_in_manifest|consent_required|server_not_connected|capability_disabled|capability_removed|needs_reauth|selection_required|not_granted|blocked_by_policy)$/;
+
+  // The clean product image, without a model: open the image address on its own in the tab and screenshot it. The image sits centred
+  // on a flat background, so the border is trimmed off by pixels. (Inside the artifact this is limited to the browser pane's size;
+  // a hosted app fetches the full file instead.)
+  async function captureImageUrl(url) {
+    // A picture taller than the pane is cut off in the screenshot. Shopify's image host resizes on request, so try smaller sizes until
+    // the whole picture fits (its border then no longer touches the screenshot's edge). Other hosts get one try.
+    var sizes = /(^|\/\/)cdn\.shopify\.com\//.test(url) ? [900, 620, 420] : [0];
+    for (var n = 0; n < sizes.length; n++) {
+      var u = url;
+      if (sizes[n]) { try { var uo = new URL(url); uo.searchParams.set('width', String(sizes[n])); uo.searchParams.delete('height'); uo.searchParams.delete('crop'); u = uo.toString(); } catch (e) { u = url; } }
+      await App.mcp.callTool(BROWSER, 'preview_start', { url: u });
+      await sleep(2000);
+      var img = R.firstImageBlock(await App.mcp.callTool(BROWSER, 'computer', { action: 'screenshot' }, { cache: false }));
+      if (!img) throw { code: 'no_photo' };
+      var bmp = await createImageBitmap(base64ToBlob(img.data, img.mimeType));
+      var W = bmp.width, H = bmp.height;
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
+      var box = R.contentBox(g.getImageData(0, 0, W, H).data, W, H, 24);
+      if (!box || box.w < 150 || box.h < 150) { if (bmp.close) bmp.close(); throw { code: 'no_photo' }; }
+      var cut = box.x <= 1 || box.y <= 1 || box.x + box.w >= W - 1 || box.y + box.h >= H - 1;
+      if (cut && n < sizes.length - 1) { if (bmp.close) bmp.close(); continue; }
+      var out = document.createElement('canvas'); out.width = box.w; out.height = box.h;
+      var og = out.getContext('2d'); og.drawImage(bmp, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+      if (bmp.close) bmp.close();
+      var px = og.getImageData(0, 0, box.w, box.h);   // lift the studio backdrop so it sits on the tile like the other pieces
+      if (R.removeBackdrop(px.data, box.w, box.h).changed) { og.putImageData(px, 0, 0); return encode(tidyCutout(out).canvas, 'image/webp', 0.9); }
+      return encode(out, 'image/jpeg', 0.92);
+    }
+    throw { code: 'no_photo' };
+  }
+  // The photo for a matched product: the chosen colour's image. Best effort: a failed photo never fails the piece.
+  async function attachMatchedPhoto(res) {
+    res.photo = null; res.photoError = ''; res.photoNote = '';
+    if (!res.choice) { res.photoError = R.photoErrorCopy('no_photo'); return res; }
+    if (!App.canScreenshot) { res.photoError = R.photoErrorCopy('photo-unavailable'); return res; }
+    try {
+      res.photo = await captureImageUrl(res.choice.image.url);
+      res.photoNote = 'Photo from the shop: ' + res.choice.reason + '.' + (res.choice.confident ? '' : ' Check it is your colour.');
+    } catch (e) { res.photoError = R.photoErrorCopy(e && e.code, false); }
+    return res;
+  }
+  async function matchProduct(product, hint) {
+    var choice = R.chooseProductImage(product, hint);
+    var d = R.productToItemDraft(product, choice, closetNow());
+    return attachMatchedPhoto({ item: d.item, matchedType: d.matchedType, needsCategory: d.needsCategory, product: product, choice: choice, source: product.source });
+  }
+
+  async function readProductPage(url, signal, hint) {
+    var u = R.safeHttpsUrl(url);
+    if (!u) throw { code: 'bad_url' };
+    if (!App.mcp || !App.canReadLinks) throw { code: 'no_browser' };
+    // 1) Shops publish their product data (Shopify: the product address plus .json). Reading it needs no Claude call and gives the brand,
+    //    price, colours and the right colour's clean image. Any problem other than a permission one falls through to step 2.
+    var info = R.shopifyJsonUrl(u);
+    if (info) {
+      try {
+        var product = R.parseProductPage(await openAndRead(info.jsonUrl, 50, 2, 200000), u);
+        if (product && product.images.length) return await matchProduct(product, hint);
+      } catch (e) { if (e && e.code && HARD_STOPS.test(e.code)) throw e; }
+    }
+    // 2) Otherwise read the page's text and have Claude pull out the facts, then take the photo from a screenshot.
+    if (!App.sample) throw { code: 'not_granted' };
+    var text = await openAndRead(u, 200, 3, 20000);
+    if (text.replace(/\s+/g, ' ').trim().length < 80) throw { code: 'empty_page' };
+    var json;
+    try { json = await App.sample.json(R.buildLinkPrompt(u, text), { modelTier: 'quick', cache: false, signal: signal }); }   // no tools: it can only answer
+    catch (e) { throw { code: e && e.code, fromSample: true }; }
+    var res = R.parseLinkProduct(json, u, closetNow());
+    return attachPagePhoto(res, signal);   // the page is still open in its tab
+  }
+  function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  function linkError(e) { return R.linkErrorCopy(e && e.code); }
+
+  // ---- Add by link (#add-link) ----
+  function linkState() { if (!UI.link) UI.link = { url: '', busy: false, error: '', existing: null, ctrl: null }; return UI.link; }
+  async function addByLink() {
+    var L = linkState(), closet = closetNow();
+    var u = R.safeHttpsUrl(L.url);
+    L.error = ''; L.existing = null;
+    if (!u) { L.error = R.linkErrorCopy('bad_url'); render(); return; }
+    var dup = R.findByProductUrl(closet, u);
+    if (dup) { L.existing = dup; render(); return; }
+    L.busy = true; L.ctrl = new AbortController(); render();
+    try {
+      var res = await readProductPage(u, L.ctrl.signal);
+      UI.editor = makeEditor(res.item, closetNow(), true);
+      UI.editor.fromLink = hostOf(u);
+      UI.editor.photoNote = res.photo ? (res.photoNote || 'The photo was taken from the page. Check it is the right one.') : res.photoError;
+      if (res.product) UI.editor.match = { product: res.product, colorName: (res.choice && res.choice.colorMatched && res.choice.image.colors[0]) || '', confident: !!(res.choice && res.choice.confident) };
+      L.busy = false; L.url = ''; go('#new');
+      if (res.photo) { var rec = { file: res.photo, status: 'uploading' }; UI.editor.photos.push(rec); UI.editor.matchRec = rec; processPhoto(rec); }   // same resize + upload path as any photo
+    } catch (e) {
+      var stopped = L.ctrl && L.ctrl.signal.aborted;   // the owner pressed Stop: back to idle with no message
+      L.busy = false; L.ctrl = null;
+      L.error = stopped ? '' : (e && e.fromSample ? R.errorCopy(e.code) : linkError(e));
+      render();
+    }
+  }
+  function addLinkView(closet) {
+    var L = linkState();
+    var kids = [h('div', { class: 'row between' }, h('h1', null, 'Add by link'), h('a', { class: 'btn secondary', href: '#closet' }, 'Back to closet'))];
+    if (!App.canReadLinks) {
+      kids.push(h('div', { class: 'notice' }, h('p', null, 'Reading a product page needs the Claude desktop app.'),
+        h('p', { class: 'status' }, 'Open this page there. Until then you can add a piece by hand and paste its link in the Product link field.'),
+        h('a', { class: 'btn', href: '#new' }, 'Add piece')));
+      return { announce: 'Add by link', node: h('div', { class: 'stack' }, kids) };
+    }
+    var inp = h('input', { type: 'text', id: 'al-url', placeholder: 'https://… product page', value: L.url, disabled: L.busy, 'aria-label': 'Product link',
+      oninput: function () { L.url = inp.value; }, onkeydown: function (e) { if (e.key === 'Enter' && !L.busy) addByLink(); } });
+    kids.push(h('p', { class: 'muted' }, 'Paste the link to a clothing page. Your browser opens it in a new tab, Claude reads the details and takes the product photo from the page, and you check them before saving.'),
+      inp, L.error ? errorLine(L.error) : null,
+      L.existing ? h('div', { class: 'notice' }, h('p', null, 'This product is already in your closet: ' + L.existing.name + '.'), h('a', { class: 'btn', href: '#item-' + L.existing.id }, 'Open it')) : null);
+    kids.push(L.busy ? h('div', { class: 'notice', role: 'status' }, h('p', null, 'Reading the page…'),
+      h('button', { type: 'button', onclick: function () { if (L.ctrl) L.ctrl.abort(); } }, 'Stop'))
+      : h('div', { class: 'row' }, h('button', { type: 'button', onclick: addByLink }, 'Read page')));
+    return { announce: 'Add by link', node: h('div', { class: 'stack' }, kids) };
+  }
+  async function fillFromLink() {   // in the editor: fill only what is still empty, from the piece's own link
+    var ed = UI.editor, d = ed.draft;
+    ed.linkError = ''; ed.linkBusy = true; render();
+    try {
+      var res = await readProductPage(d.productUrl);
+      var it = res.item;
+      if (!String(d.brand || '').trim()) d.brand = it.brand;
+      if (d.price == null || d.price === '') d.price = it.price;
+      if (!d.colors || !d.colors.length) d.colors = it.colors;
+      if (!d.categoryId && it.categoryId) d.categoryId = it.categoryId;
+      if (!String(d.note || '').trim()) d.note = it.note;
+      if (!ed.photos.length && res.photo) { var rec = { file: res.photo, status: 'uploading' }; ed.photos.push(rec); processPhoto(rec); ed.photoNote = 'The photo was taken from the page. Check it is the right one.'; }
+      else if (!ed.photos.length && res.photoError) ed.photoNote = res.photoError;
+      ed.linkBusy = false; render(); toast('Filled the empty fields.');
+    } catch (e) { ed.linkBusy = false; ed.linkError = linkError(e); render(); }
+  }
+
+  // ---- Audit (#audit): every piece, its brand, price and real product page ------------------------------------------------------
+  async function liftEditorPhoto(p) {
+    var ed = UI.editor; if (!ed || ed.liftBusy) return;
+    ed.liftBusy = p; ed.imgError = ''; render();
+    try {
+      var r = await liftPair({ full: p.full, thumb: p.thumb });
+      if (r.skip) { ed.imgError = r.skip === 'has-alpha' ? 'This photo already has a clear background.' : "Couldn't find a plain backdrop to lift on this photo."; }
+      else {
+        var rec = { status: 'done', full: r.full, thumb: r.thumb, preview: URL.createObjectURL(r.thumbBlob), fresh: true };
+        var i = ed.photos.indexOf(p); if (i >= 0) ed.photos.splice(i, 1, rec); else ed.photos.push(rec);
+        if (p.fresh) ed.orphans.push(p); else (ed.replacedIds = ed.replacedIds || []).push(p.full, p.thumb);   // the old saved photo goes once the piece is saved
+        toast('Background lifted. Save the piece to keep it.');
+      }
+    } catch (e) { ed.imgError = 'Something went wrong lifting the background. Try again.'; }
+    ed.liftBusy = null; render();
+  }
+  function liftState() { if (!UI.lift) UI.lift = { phase: 'idle', total: 0, done: 0, changed: 0, plain: 0, failed: 0, stop: false }; return UI.lift; }
+  async function runLiftAll() {   // every piece, every photo that is opaque with a plain backdrop
+    var L = liftState(); if (L.phase === 'running') return;
+    var items = closetNow().items.filter(function (x) { return (x.photos || []).length; });
+    L.phase = 'running'; L.stop = false; L.total = items.length; L.done = 0; L.changed = 0; L.plain = 0; L.failed = 0; render();
+    for (var k = 0; k < items.length && !L.stop; k++) {
+      var it = items[k], photos = (it.photos || []).slice(), old = [], any = false;
+      try {
+        for (var j = 0; j < photos.length; j++) {
+          var r = await liftPair(photos[j]);
+          if (r.skip) { if (r.skip === 'no-backdrop') L.plain++; continue; }
+          old.push(photos[j].full, photos[j].thumb); photos[j] = { full: r.full, thumb: r.thumb }; any = true;
+        }
+        if (any) { await runOps([{ kind: 'update', path: 'items/' + it.id, data: { photos: photos } }]); deleteAssetIds(old); L.changed++; }
+      } catch (e) { L.failed++; }
+      L.done = k + 1; if (k % 3 === 0 || k === items.length - 1) render();
+    }
+    L.phase = 'done'; render();
+  }
+  async function usePhotoLink() {   // a photo from an image address the owner pasted: opened alone, captured, backdrop lifted
+    var ed = UI.editor, url = ed && R.safeHttpsUrl(ed.imgUrl); if (!ed) return;
+    if (!url) { ed.imgError = 'Paste an image address that starts with https://'; render(); return; }
+    ed.linkBusy = true; ed.imgError = ''; render();
+    try {
+      var blob = await captureImageUrl(url);
+      var rec = { file: blob, status: 'uploading' }; ed.photos.push(rec); processPhoto(rec);
+      ed.photoNote = 'Photo from the image link you pasted. Check it is the right one.'; ed.imgUrl = '';
+    } catch (e) { ed.imgError = R.photoErrorCopy(e && e.code, false); }
+    ed.linkBusy = false; render();
+  }
+  async function useColorPhoto(colorName) {   // the product comes in several colours: fetch that colour's clean image instead
+    var ed = UI.editor, m = ed && ed.match; if (!m) return;
+    ed.linkBusy = true; ed.linkError = ''; render();
+    try {
+      var res = await attachMatchedPhoto({ choice: R.chooseProductImage(m.product, { colors: [colorName] }) });
+      if (res.photo) {
+        if (ed.matchRec) { if (ed.matchRec.fresh) ed.orphans.push(ed.matchRec); ed.photos = ed.photos.filter(function (p) { return p !== ed.matchRec; }); }
+        var rec = { file: res.photo, status: 'uploading' }; ed.photos.push(rec); ed.matchRec = rec; processPhoto(rec);
+        var key = R.mapAtricentColor(colorName); if (key) ed.draft.colors = [key];
+        ed.photoNote = res.photoNote; m.colorName = colorName; m.confident = true;
+      } else ed.linkError = res.photoError;
+    } catch (e) { ed.linkError = linkError(e); }
+    ed.linkBusy = false; render();
+  }
+  function auditState() { if (!UI.audit) UI.audit = { filter: 'all', showArchived: false, limit: 60, edit: {}, errors: {} }; return UI.audit; }
+  async function saveLink(row, value) {
+    var A = auditState(), closet = closetNow(), v = String(value || '').trim();
+    A.errors[row.id] = '';
+    if (v && !R.safeHttpsUrl(v)) { A.errors[row.id] = R.linkErrorCopy('bad_url'); render(); return; }
+    var other = v && R.findByProductUrl(closet, v);
+    if (other && other.id !== row.id) { A.errors[row.id] = 'Already linked to ' + other.name + '.'; render(); return; }
+    try { await runOps([{ kind: 'update', path: 'items/' + row.id, data: { productUrl: v ? R.safeHttpsUrl(v) : '' } }]); delete A.edit[row.id]; render(); }
+    catch (e) { A.errors[row.id] = "Couldn't save. Check your connection."; render(); }
+  }
+  async function runBackfill(plan) {
+    try { await runOps(plan.ops); toast('Filled brand and price for ' + plan.count + ' pieces.'); } catch (e) { toast("Couldn't save. Check your connection."); }
+  }
+  function auditView(closet) {
+    var A = auditState(), sum = R.auditSummary(closet), rows = R.auditRows(closet, A.filter, { showArchived: A.showArchived });
+    var kids = [h('div', { class: 'row between' }, h('h1', null, 'Audit'), h('a', { class: 'btn secondary', href: '#closet' }, 'Back to closet'))];
+    kids.push(h('div', { class: 'counts' }, [['pieces', sum.total], ['linked', sum.linked], ['no link', sum.noLink], ['no brand', sum.noBrand], ['no price', sum.noPrice]].map(function (c) {
+      return h('div', null, h('b', null, c[1]), h('span', { class: 'muted' }, c[0]));
+    })));
+    var bf = App.wardrobe ? R.planBackfill(App.wardrobe, closet) : { count: 0 };
+    if (bf.count) kids.push(h('div', { class: 'notice' }, h('p', null, 'Brand and price for ' + bf.count + ' imported pieces are only in their notes. Fill them in as fields so they can be audited.'),
+      h('button', { type: 'button', onclick: function () { runBackfill(R.planBackfill(App.wardrobe, closetNow())); } }, 'Fill brand and price')));
+    if (App.assets) { var L = liftState();
+      kids.push(h('div', { class: 'notice' }, h('p', null, L.phase === 'idle' ? 'Photos with a plain studio backdrop (white or grey boxes) can be made transparent like the rest. Pieces that are already transparent are skipped.'
+        : L.phase === 'running' ? 'Lifting backgrounds: ' + L.done + ' of ' + L.total + ' pieces.'
+        : 'Done. ' + L.changed + ' pieces changed' + (L.plain ? ', ' + L.plain + ' photos have no plain backdrop to lift' : '') + (L.failed ? ', ' + L.failed + ' failed' : '') + '.'),
+        h('div', { class: 'row' }, L.phase === 'running' ? h('button', { type: 'button', class: 'secondary', onclick: function () { L.stop = true; } }, 'Stop')
+          : h('button', { type: 'button', onclick: runLiftAll }, L.phase === 'idle' ? 'Lift backgrounds' : 'Run again')))); }
+    var F = [['all', 'All'], ['no-link', 'No link'], ['linked', 'Linked'], ['no-brand', 'No brand'], ['no-price', 'No price']];
+    kids.push(h('div', { class: 'chips', role: 'group', 'aria-label': 'Filter' }, F.map(function (f) { return chipBtn(f[1], A.filter === f[0], function () { A.filter = f[0]; A.limit = 60; render(); }); })),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'au-arch', checked: A.showArchived, onchange: function (e) { A.showArchived = e.target.checked; render(); } }), 'Show archived'));
+    if (!rows.length) kids.push(h('p', { class: 'muted' }, sum.total ? 'No pieces match this filter.' : 'No pieces yet.'));
+    rows.slice(0, A.limit).forEach(function (r) { kids.push(auditRow(r)); });
+    if (rows.length > A.limit) kids.push(h('button', { type: 'button', class: 'secondary', onclick: function () { A.limit += 60; render(); } }, 'Show more (' + (rows.length - A.limit) + ' left)'));
+    return { announce: 'Audit', node: h('div', { class: 'stack' }, kids) };
+  }
+  function auditRow(r) {
+    var A = auditState(), editing = A.edit[r.id] !== undefined, err = A.errors[r.id];
+    var meta = [r.brand || 'No brand', r.price == null ? 'No price' : '$' + r.price, r.category].filter(Boolean).join(' · ');
+    var cell = h('span', { class: 'cell' }, r.photo ? h('img', { src: R.assetUrl(r.photo), alt: '', loading: 'lazy' }) : h('span', { class: 'ini' }, String(r.name || '?').slice(0, 2).toUpperCase()));
+    var link;
+    if (r.productUrl && !editing) {
+      link = h('div', { class: 'row' }, h('a', { href: r.productUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Open product ↗'),
+        h('span', { class: 'status' }, hostOf(r.productUrl)),
+        h('button', { type: 'button', class: 'link', onclick: function () { A.edit[r.id] = r.productUrl; render(); } }, 'Edit link'));
+    } else {
+      var inp = h('input', { type: 'text', id: 'au-' + r.id, placeholder: 'Paste product link (https://…)', value: A.edit[r.id] || '', 'aria-label': 'Product link for ' + r.name,
+        oninput: function () { A.edit[r.id] = inp.value; }, onkeydown: function (e) { if (e.key === 'Enter') saveLink(r, inp.value); } });
+      link = h('div', { class: 'stack' }, inp, h('div', { class: 'row' }, h('button', { type: 'button', onclick: function () { saveLink(r, inp.value); } }, 'Save link'),
+        r.productUrl ? h('button', { type: 'button', class: 'secondary', onclick: function () { delete A.edit[r.id]; A.errors[r.id] = ''; render(); } }, 'Cancel') : null,
+        r.productUrl ? h('button', { type: 'button', class: 'link', onclick: function () { saveLink(r, ''); } }, 'Remove link') : null));
+    }
+    return h('div', { class: 'audit-row' }, h('a', { class: 'tile', href: '#item-' + r.id, 'aria-label': 'Edit ' + r.name }, cell),
+      h('div', { class: 'stack', style: 'gap:4px' }, h('a', { href: '#item-' + r.id, class: 'label', style: 'color:inherit' }, r.name + (r.archived ? ' (archived)' : '')),
+        h('p', { class: 'status' }, meta), link, err ? errorLine(err) : null));
+  }
+
+  function view() {
+    var status = R.snapshotStatus(App.states);
+    if (App.signedOut) return { announce: 'Sign in to Claude to use your closet.', node: h('div', { class: 'notice' }, h('h1', null, 'Closet Stylist'), h('p', null, 'Sign in to Claude to use your closet.')) };
+    if (status.errored.length) return { announce: "Couldn't load your closet.", node: h('div', { class: 'notice' }, h('h1', null, 'Closet Stylist'),
+      h('p', null, "Couldn't load your closet. Check your connection."), h('button', { type: 'button', onclick: subscribe }, 'Retry')) };
+    var haveCache = R.SNAP_NAMES.some(function (n) { return App.states[n]; });
+    if (!haveCache && App.slow) return { announce: 'Still loading your closet', node: h('div', { class: 'notice' }, h('h1', null, 'Closet'),
+      h('p', null, 'Still loading your closet. Check your connection.'), h('button', { type: 'button', onclick: subscribe }, 'Retry')) };
+    if (!status.allLive && !haveCache) return { announce: 'Loading your closet', node: h('div', { class: 'mat' }, h('p', { class: 'label' }, 'Loading your closet…'),
+      h('div', { class: 'skeleton', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('i'), h('i'))) };
+    var closet = closetNow(), r = route();
+    if (r.name === 'home') r = { name: R.canStyle(closet) ? 'today' : 'closet' };
+    if (r.name === 'today') return withTabs(todayView(closet, status), 'today');
+    if (r.name === 'saved') return withTabs(savedView(closet), 'saved');
+    if (r.name === 'import') return importView(closet);
+    if (r.name === 'audit') return auditView(closet);
+    if (r.name === 'insights') return insightsView(closet);
+    if (r.name === 'week') return weekView(closet);
+    if (r.name === 'trip') return tripView(closet);
+    if (r.name === 'check') return checkView(closet);
+    if (r.name === 'add-link') return addLinkView(closet);
+    if (r.name === 'quick-add') return quickView(closet);
+    if (r.name === 'new' || r.name === 'item') {
+      if (!status.allLive && r.name === 'item' && !closet.items.length) return { announce: 'Loading', node: h('p', { class: 'muted' }, 'Loading…') };
+      var ed = ensureEditor(r, closet);
+      if (!ed) return { announce: 'Piece not found', node: h('div', { class: 'notice' }, h('p', null, 'Piece not found.'), h('a', { class: 'btn', href: '#closet' }, 'Back to closet')) };
+      return editorView(closet);
+    }
+    return withTabs(closetView(closet, status), 'closet');
+  }
+  function render() {
+    var active = document.activeElement, id = active && active.id, caret = active && active.selectionStart;
+    var v = view();
+    var app = document.getElementById('app');
+    app.setAttribute('aria-busy', v.announce === 'Loading your closet' ? 'true' : 'false');
+    var parts = [v.node];
+    if (UI.sheet) { var sh = sheetNode(closetNow()); if (sh) parts.push(sh); else UI.sheet = null; }
+    if (UI.toast) {
+      var tAct = UI.toast.action;
+      parts.push(h('div', { class: 'toast', role: 'status' }, UI.toast.msg, tAct ? h('button', { type: 'button', class: 'link', onclick: function () { UI.toast = null; tAct.fn(); } }, tAct.label) : null));
+    }
+    app.replaceChildren.apply(app, parts);
+    announce(v.announce);
+    if (UI.focusId) { var fe = document.getElementById(UI.focusId); UI.focusId = ''; if (fe) { fe.focus(); return; } }
+    if (id) { var el = document.getElementById(id); if (el && el !== document.activeElement && el.type !== 'file') { el.focus(); if (caret != null && el.setSelectionRange && /text|search|textarea/.test(el.type || el.tagName.toLowerCase())) { try { el.setSelectionRange(caret, caret); } catch (e) { /* number inputs */ } } } }
+  }
+
+  // ---- boot ------------------------------------------------------------------------------------------------
+  function signedOut() { App.signedOut = true; render(); }
+  async function boot() {
+    render();
+    try {
+      if (!window.claude || !window.claude.use) return signedOut();
+      var db = await window.claude.use('db'), user = await window.claude.use('user');
+      if (!db || !user) return signedOut();
+      var uid = await user.id();
+      if (!uid) return signedOut();
+      App.db = db; App.uid = uid;
+      App.assets = await window.claude.use('assets').catch(function () { return null; });
+      App.sample = await window.claude.use('sample').catch(function () { return null; });   // null: styling hidden, the closet still works (OV9)
+      subscribe();
+      loadWardrobe();
+      detectBrowser();   // background: enables Add by link only inside the Claude desktop app
+    } catch (e) { signedOut(); }
+  }
+  boot();
+})();
+</script>
+
+</body></html>
