@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spike">
+<title>Closet Stylist spike</title>
+<style>
+  body{font:16px/1.45 -apple-system,system-ui,sans-serif;margin:0;padding:16px;padding-top:max(16px,env(safe-area-inset-top));background:#f3f7f8;color:#12303f}
+  h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:22px 0 6px}
+  p{margin:6px 0} .muted{color:#55707c;font-size:14px}
+  button{font:inherit;padding:10px 14px;border-radius:10px;border:0;background:#12303f;color:#fff;margin:4px 6px 4px 0}
+  button.secondary{background:#dcefec;color:#12303f} button:disabled{opacity:.45}
+  input[type=text]{font:inherit;width:100%;box-sizing:border-box;padding:10px;border:1px solid #b8ccd2;border-radius:10px}
+  .row{padding:8px 10px;margin:6px 0;border-radius:10px;background:#fff;border-left:5px solid #b8ccd2;word-break:break-word}
+  .pass{border-left-color:#1f9d6b} .fail{border-left-color:#c0392b} .warn{border-left-color:#d9a400}
+  .row b{display:inline-block;min-width:3.2em}
+  img.t{max-width:120px;border:1px solid #b8ccd2;border-radius:8px;display:block;margin-top:6px}
+  pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Closet Stylist spike</h1>
+<p class="muted">Tests what the real app needs from GitHub Pages, Safari and Dropbox. Nothing here touches your closet. Run it first in Safari, then add it to the Home Screen and run it again from the icon.</p>
+
+<h2>1. This device</h2>
+<div id="env"></div>
+
+<h2>2. Dropbox</h2>
+<p class="muted">Needs a Dropbox app (see the steps in the chat). Paste its <b>App key</b> once. The redirect address to register is:</p>
+<pre id="redirect"></pre>
+<input type="text" id="key" placeholder="Dropbox app key" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div>
+  <button id="connect">Connect Dropbox</button>
+  <button id="write" class="secondary" disabled>Write a file</button>
+  <button id="read" class="secondary" disabled>Read it back</button>
+  <button id="photo" class="secondary" disabled>Photo round trip</button>
+  <button id="refresh" class="secondary" disabled>Force token refresh</button>
+  <button id="forget" class="secondary">Forget Dropbox</button>
+</div>
+<div id="dbx"></div>
+
+<h2>3. Browser abilities</h2>
+<div id="abil"></div>
+<button id="runabil">Run the checks</button>
+
+<h2>4. Report</h2>
+<p class="muted">Copy this and paste it to Claude.</p>
+<button id="copy">Copy report</button>
+<pre id="report"></pre>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var results = [];   // {group, name, status, detail}
+  function add(box, name, status, detail) {
+    results = results.filter(function (r) { return !(r.box === box && r.name === name); });
+    results.push({ box: box, name: name, status: status, detail: detail || '' });
+    var el = $(box); el.textContent = '';
+    results.filter(function (r) { return r.box === box; }).forEach(function (r) {
+      var d = document.createElement('div'); d.className = 'row ' + r.status;
+      var b = document.createElement('b'); b.textContent = r.status.toUpperCase();
+      d.appendChild(b); d.appendChild(document.createTextNode(' ' + r.name + (r.detail ? ': ' + r.detail : '')));
+      if (r.img) { var im = document.createElement('img'); im.className = 't'; im.src = r.img; d.appendChild(im); }
+      el.appendChild(d);
+    });
+    $('report').textContent = results.map(function (r) { return r.status.toUpperCase() + '  ' + r.name + (r.detail ? ': ' + r.detail : ''); }).join('\n');
+  }
+  var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
+
+  // ---- 1. device ----
+  var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  add('env', 'Opened as', 'pass', standalone ? 'Home Screen app (standalone)' : 'a normal browser tab');
+  add('env', 'Address', location.protocol === 'https:' || location.hostname === 'localhost' ? 'pass' : 'fail', location.origin + location.pathname);
+  add('env', 'Browser', 'pass', navigator.userAgent.replace(/\s+/g, ' ').slice(0, 140));
+  var visits = Number(ls.get('spike-visits') || '0') + 1; var ok = ls.set('spike-visits', String(visits));
+  if (!ls.get('spike-first')) ls.set('spike-first', new Date().toISOString());
+  add('env', 'Saved on this device', ok ? 'pass' : 'fail', ok ? 'visit ' + visits + ', first seen ' + ls.get('spike-first') + (standalone ? '' : ' (the Home Screen app keeps its own copy, so it starts at 1)') : 'localStorage is blocked');
+  add('env', 'Secure crypto (needed for Dropbox sign-in)', window.crypto && crypto.subtle ? 'pass' : 'fail', window.crypto && crypto.subtle ? 'available' : 'missing');
+
+  // ---- 2. dropbox (OAuth code flow with PKCE: no server, no secret) ----
+  var redirect = location.origin + location.pathname;
+  $('redirect').textContent = redirect;
+  $('key').value = ls.get('dbx-key') || '';
+  function b64url(buf) { var s = ''; new Uint8Array(buf).forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); }
+  function tokens() { try { return JSON.parse(ls.get('dbx-tokens') || 'null'); } catch (e) { return null; } }
+  function setButtons() { var t = !!tokens(); ['write', 'read', 'photo', 'refresh'].forEach(function (i) { $(i).disabled = !t; }); }
+  function form(o) { return Object.keys(o).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }
+  async function tokenCall(body) {
+    var r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form(body) });
+    var j = await r.json(); if (!r.ok) throw new Error((j.error_description || j.error || r.status));
+    return j;
+  }
+  function saveTokens(j, prev) {
+    var t = { access: j.access_token, refresh: j.refresh_token || (prev && prev.refresh) || '', expires: Date.now() + (j.expires_in || 14400) * 1000, scope: j.scope || '' };
+    ls.set('dbx-tokens', JSON.stringify(t)); return t;
+  }
+  async function access(force) {
+    var t = tokens(); if (!t) throw new Error('not connected');
+    if (!force && Date.now() < t.expires - 60000) return t.access;
+    if (!t.refresh) throw new Error('no refresh token');
+    var j = await tokenCall({ grant_type: 'refresh_token', refresh_token: t.refresh, client_id: ls.get('dbx-key') });
+    return saveTokens(j, t).access;
+  }
+  $('connect').onclick = async function () {
+    var key = $('key').value.trim(); if (!key) { add('dbx', 'Connect', 'fail', 'paste the app key first'); return; }
+    ls.set('dbx-key', key);
+    var verifier = rand(48); ls.set('dbx-verifier', verifier);
+    var challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    location.href = 'https://www.dropbox.com/oauth2/authorize?' + form({ client_id: key, response_type: 'code', code_challenge: challenge, code_challenge_method: 'S256', token_access_type: 'offline', redirect_uri: redirect });
+  };
+  async function finishLogin() {
+    var q = new URLSearchParams(location.search), code = q.get('code');
+    if (q.get('error')) { add('dbx', 'Sign in', 'fail', q.get('error_description') || q.get('error')); history.replaceState(null, '', redirect); return; }
+    if (!code) return;
+    history.replaceState(null, '', redirect);
+    try {
+      var j = await tokenCall({ grant_type: 'authorization_code', code: code, code_verifier: ls.get('dbx-verifier') || '', client_id: ls.get('dbx-key'), redirect_uri: redirect });
+      saveTokens(j);
+      add('dbx', 'Sign in', 'pass', 'connected; refresh token ' + (j.refresh_token ? 'received' : 'MISSING (token_access_type=offline not honoured)') + ', expires in ' + Math.round((j.expires_in || 0) / 60) + ' min');
+    } catch (e) { add('dbx', 'Sign in', 'fail', e.message); }
+    setButtons();
+  }
+  async function api(url, headers, body) {
+    var tok = await access(false);
+    var h = Object.assign({ Authorization: 'Bearer ' + tok }, headers || {});
+    var r = await fetch(url, { method: 'POST', headers: h, body: body });
+    if (r.status === 401) { tok = await access(true); h.Authorization = 'Bearer ' + tok; r = await fetch(url, { method: 'POST', headers: h, body: body }); }
+    return r;
+  }
+  $('write').onclick = async function () {
+    var t0 = performance.now();
+    try {
+      var body = JSON.stringify({ hello: 'closet', at: new Date().toISOString(), visits: ls.get('spike-visits') });
+      var r = await api('https://content.dropboxapi.com/2/files/upload', { 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': JSON.stringify({ path: '/spike-test.json', mode: 'overwrite', mute: true }) }, body);
+      var j = await r.json(); if (!r.ok) throw new Error(JSON.stringify(j).slice(0, 160));
+      add('dbx', 'Write a file', 'pass', '/spike-test.json saved (rev ' + j.rev + ') in ' + Math.round(performance.now() - t0) + ' ms');
+    } catch (e) { add('dbx', 'Write a file', 'fail', e.message); }
+  };
+  $('read').onclick = async function () {
+    var t0 = performance.now();
+    try {
+      var r = await api('https://content.dropboxapi.com/2/files/download', { 'Dropbox-API-Arg': JSON.stringify({ path: '/spike-test.json' }) });
+      if (!r.ok) throw new Error((await r.text()).slice(0, 160));
+      add('dbx', 'Read it back', 'pass', (await r.text()).slice(0, 120) + ' in ' + Math.round(performance.now() - t0) + ' ms');
+    } catch (e) { add('dbx', 'Read it back', 'fail', e.message); }
+  };
+  $('photo').onclick = async function () {
+    try {
+      var c = document.createElement('canvas'); c.width = 240; c.height = 300; var g = c.getContext('2d');
+      g.fillStyle = '#b4c7cf'; g.fillRect(0, 0, 240, 300); g.fillStyle = '#c8873a'; g.fillRect(50, 40, 140, 220);
+      var blob = await new Promise(function (res) { c.toBlob(res, 'image/png'); });
+      var up = await api('https://content.dropboxapi.com/2/files/upload', { 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': JSON.stringify({ path: '/spike-photo.png', mode: 'overwrite', mute: true }) }, blob);
+      if (!up.ok) throw new Error((await up.text()).slice(0, 160));
+      var t0 = performance.now();
+      var lk = await api('https://api.dropboxapi.com/2/files/get_temporary_link', { 'Content-Type': 'application/json' }, JSON.stringify({ path: '/spike-photo.png' }));
+      var lj = await lk.json(); if (!lk.ok) throw new Error(JSON.stringify(lj).slice(0, 160));
+      var shown = await new Promise(function (res) { var im = new Image(); im.onload = function () { res(true); }; im.onerror = function () { res(false); }; im.src = lj.link; });
+      var dl = await api('https://content.dropboxapi.com/2/files/download', { 'Dropbox-API-Arg': JSON.stringify({ path: '/spike-photo.png' }) });
+      var b2 = await dl.blob(); var url = URL.createObjectURL(b2);
+      add('dbx', 'Photo round trip', shown && b2.size > 0 ? 'pass' : 'fail', 'uploaded ' + blob.size + ' B; temporary link ' + (shown ? 'displays' : 'does NOT display in <img>') + ' (' + Math.round(performance.now() - t0) + ' ms); downloaded as a blob ' + b2.size + ' B');
+      results[results.length - 1].img = url; add('dbx', 'Photo round trip', shown && b2.size > 0 ? 'pass' : 'fail', results[results.length - 1].detail);
+    } catch (e) { add('dbx', 'Photo round trip', 'fail', e.message); }
+  };
+  $('refresh').onclick = async function () {
+    try { var t = tokens(); await access(true); var n = tokens(); add('dbx', 'Token refresh', 'pass', 'new access token issued; expires in ' + Math.round((n.expires - Date.now()) / 60000) + ' min; refresh token kept: ' + (n.refresh ? 'yes' : 'NO')); }
+    catch (e) { add('dbx', 'Token refresh', 'fail', e.message); }
+  };
+  $('forget').onclick = function () { ls.del('dbx-tokens'); ls.del('dbx-verifier'); setButtons(); add('dbx', 'Forget Dropbox', 'pass', 'tokens removed from this device (revoke the app in Dropbox settings to remove access)'); };
+
+  // ---- 3. browser abilities ----
+  $('runabil').onclick = async function () {
+    // WebP encode: Safari silently returns PNG
+    var c = document.createElement('canvas'); c.width = 8; c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
+    var wb = await new Promise(function (res) { c.toBlob(res, 'image/webp', 0.9); });
+    add('abil', 'Save photos as WebP', wb && wb.type === 'image/webp' ? 'pass' : 'warn', wb ? 'asked for webp, got ' + wb.type + (wb.type === 'image/webp' ? '' : ' (the app falls back to PNG: bigger files)') : 'no output');
+    try { var bmp = await createImageBitmap(wb, { imageOrientation: 'from-image' }); add('abil', 'Read photo orientation', 'pass', 'createImageBitmap with orientation works (' + bmp.width + 'x' + bmp.height + ')'); }
+    catch (e) { add('abil', 'Read photo orientation', 'warn', e.message + ' (the app falls back to a plain decode)'); }
+    add('abil', 'File picker with camera', 'pass', 'test on the phone: <input type=file accept=image/*> is what the app uses');
+    // weather: CORS-enabled, should work straight from the browser
+    try {
+      var r = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=Paris&count=1&format=json'); var j = await r.json();
+      add('abil', 'Weather (Open-Meteo) straight from the browser', j.results && j.results.length ? 'pass' : 'fail', j.results && j.results.length ? 'found ' + j.results[0].name + ', ' + j.results[0].country : 'no result');
+    } catch (e) { add('abil', 'Weather (Open-Meteo) straight from the browser', 'fail', e.message); }
+    // a shop page: expected to be blocked by CORS, which is why the real app needs a small proxy
+    try {
+      var s = await fetch('https://www.allbirds.com/products.json?limit=1'); var sj = await s.json();
+      add('abil', 'Read a shop page straight from the browser', 'pass', 'allowed this time (' + (sj.products ? sj.products.length : '?') + ' product); many shops block it');
+    } catch (e) { add('abil', 'Read a shop page straight from the browser', 'warn', 'blocked, as expected (' + e.message + '): the real app needs a small proxy to read shop pages'); }
+    // offline cache
+    add('abil', 'Offline storage (IndexedDB)', window.indexedDB ? 'pass' : 'fail', window.indexedDB ? 'available (used for the photo cache)' : 'missing');
+    try { var est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (est) add('abil', 'Storage room', 'pass', Math.round(est.quota / 1048576) + ' MB quota, ' + Math.round(est.usage / 1048576) + ' MB used'); } catch (e) {}
+  };
+  $('copy').onclick = function () {
+    var text = 'Closet Stylist spike (' + (standalone ? 'Home Screen app' : 'browser tab') + ')\n' + $('report').textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { $('copy').textContent = 'Copied'; }, function () { $('report').focus(); var r = document.createRange(); r.selectNodeContents($('report')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copy').textContent = 'Press and hold the text to copy'; });
+  };
+
+  setButtons();
+  finishLogin();
+})();
+</script>
+</body>
+</html>
