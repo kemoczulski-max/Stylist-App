@@ -1,6 +1,6 @@
 /* Closet Stylist service worker: keeps the app shell so it opens with no network. Network first, so an update shows on the next online open.
  * Dropbox and every other cross-origin request go straight through; the closet itself is kept in IndexedDB by platform.js. */
-var CACHE = 'closet-shell-202611292223';
+var CACHE = 'closet-shell-202611292300';
 var SHELL = ['./', 'index.html', 'rules.js', 'platform.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 
 self.addEventListener('install', function (e) {

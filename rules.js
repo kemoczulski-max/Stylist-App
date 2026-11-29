@@ -1,6 +1,6 @@
 /* Closet Stylist: pure rule engine. No DOM, no claude.*.
  * UMD: window.ClosetRules in the artifact, module.exports under node.
- * Spec: clothing-app/docs/closet-stylist-spec.md ("Implementation plan").
+ * Spec: docs/closet-stylist-spec.md ("Implementation plan").
  *
  * Closet shape (raw):  { meta, categories[], items[], sets[], outfits[] }
  * Most functions also accept the result of indexCloset(raw) so callers can index once.
