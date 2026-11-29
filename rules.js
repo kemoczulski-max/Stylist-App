@@ -1601,6 +1601,94 @@
     return "Couldn't get the weather. Pick the weather chips yourself.";
   }
 
+  // ---------------------------------------------------------------- move the closet from the artifact to the web app
+  // One store-only zip (photos are already compressed): closet.json holds every document, photos/<id> holds every photo file.
+  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  // entries: [{name, data: Uint8Array|ArrayBuffer}] -> Uint8Array holding the zip.
+  function zipStore(entries) {
+    const files = arr(entries).map((e) => ({ name: new TextEncoder().encode(String(e.name)), data: e.data instanceof Uint8Array ? e.data : new Uint8Array(e.data), crc: 0 }));
+    if (files.length > 65000) throw new Error('too_many_files');
+    let size = 22;
+    for (const f of files) { f.crc = crc32(f.data); size += 76 + 2 * f.name.length + f.data.length; }
+    const out = new Uint8Array(size); const dv = new DataView(out.buffer); const offsets = []; let o = 0;
+    for (const f of files) {
+      offsets.push(o);
+      dv.setUint32(o, 0x04034b50, true); dv.setUint16(o + 4, 20, true); dv.setUint16(o + 6, 0x0800, true); dv.setUint16(o + 8, 0, true);
+      dv.setUint16(o + 10, 0, true); dv.setUint16(o + 12, 0x21, true);
+      dv.setUint32(o + 14, f.crc, true); dv.setUint32(o + 18, f.data.length, true); dv.setUint32(o + 22, f.data.length, true);
+      dv.setUint16(o + 26, f.name.length, true); dv.setUint16(o + 28, 0, true);
+      out.set(f.name, o + 30); out.set(f.data, o + 30 + f.name.length); o += 30 + f.name.length + f.data.length;
+    }
+    const cd = o;
+    files.forEach((f, i) => {
+      dv.setUint32(o, 0x02014b50, true); dv.setUint16(o + 4, 20, true); dv.setUint16(o + 6, 20, true); dv.setUint16(o + 8, 0x0800, true); dv.setUint16(o + 10, 0, true);
+      dv.setUint16(o + 12, 0, true); dv.setUint16(o + 14, 0x21, true); dv.setUint32(o + 16, f.crc, true); dv.setUint32(o + 20, f.data.length, true); dv.setUint32(o + 24, f.data.length, true);
+      dv.setUint16(o + 28, f.name.length, true); dv.setUint16(o + 30, 0, true); dv.setUint16(o + 32, 0, true); dv.setUint16(o + 34, 0, true); dv.setUint16(o + 36, 0, true);
+      dv.setUint32(o + 38, 0, true); dv.setUint32(o + 42, offsets[i], true); out.set(f.name, o + 46); o += 46 + f.name.length;
+    });
+    dv.setUint32(o, 0x06054b50, true); dv.setUint16(o + 4, 0, true); dv.setUint16(o + 6, 0, true); dv.setUint16(o + 8, files.length, true); dv.setUint16(o + 10, files.length, true);
+    dv.setUint32(o + 12, o - cd, true); dv.setUint32(o + 16, cd, true); dv.setUint16(o + 20, 0, true);
+    return out;
+  }
+  // -> [{name, data: Uint8Array}]. Throws not_a_zip, unsupported_zip (a compressed entry) or zip_corrupt (size or checksum wrong).
+  function unzipStore(input) {
+    const u8 = input instanceof Uint8Array ? input : new Uint8Array(input);
+    if (u8.length < 22) throw new Error('not_a_zip');
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('not_a_zip');
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = [];
+    for (let i = 0; i < n; i++) {
+      if (p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) throw new Error('not_a_zip');
+      const method = dv.getUint16(p + 10, true); const crc = dv.getUint32(p + 16, true); const cs = dv.getUint32(p + 20, true);
+      const nl = dv.getUint16(p + 28, true); const xl = dv.getUint16(p + 30, true); const cl = dv.getUint16(p + 32, true); const lo = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+      if (method !== 0) throw new Error('unsupported_zip');
+      if (lo + 30 > u8.length) throw new Error('zip_corrupt');
+      const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+      if (start + cs > u8.length) throw new Error('zip_corrupt');
+      const data = u8.subarray(start, start + cs);
+      if (crc32(data) !== crc) throw new Error('zip_corrupt');
+      out.push({ name, data }); p += 46 + nl + xl + cl;
+    }
+    return out;
+  }
+  const EXPORT_KIND = 'closet-web-export';
+  function photoIdsOf(items) {
+    const ids = [];
+    for (const it of arr(items)) for (const p of arr(it && it.photos)) { if (p && isStr(p.full)) ids.push(p.full); if (p && isStr(p.thumb)) ids.push(p.thumb); }
+    return uniq(ids);
+  }
+  // Every document of the closet, with its path relative to the closet root, and the ids of every photo the pieces use.
+  function exportForWeb(closet, now) {
+    const raw = rawOf(closet); const docs = [];
+    if (raw.meta) docs.push({ path: 'meta', data: raw.meta });
+    for (const col of ['categories', 'items', 'sets', 'outfits']) for (const d of arr(raw[col])) if (d && isStr(d.id)) docs.push({ path: col + '/' + d.id, data: d });
+    const photoIds = photoIdsOf(raw.items);
+    return { manifest: { kind: EXPORT_KIND, schema: 1, exportedAt: now == null ? Date.now() : now, docs, photos: photoIds }, photoIds };
+  }
+  const IMPORT_PATH = /^(meta|(categories|items|sets|outfits)\/[A-Za-z0-9_.:-]{1,100})$/;
+  const PHOTO_ID = /^[A-Za-z0-9_-]{1,80}$/;
+  // Checks an export file's closet.json and turns it into set ops (meta, categories, items, sets, outfits: a half-finished import still opens).
+  function planWebImport(manifest) {
+    const bad = () => ({ blocked: "This isn't a closet export file.", ops: [], photoIds: [], counts: null });
+    const m = manifest;
+    if (!m || typeof m !== 'object' || m.kind !== EXPORT_KIND || m.schema !== 1 || !Array.isArray(m.docs) || m.docs.length > 20000 || !Array.isArray(m.photos) || m.photos.length > 20000) return bad();
+    const seen = new Set(); const counts = { categories: 0, items: 0, sets: 0, outfits: 0, photos: 0 };
+    const order = { meta: 0, categories: 1, items: 2, sets: 3, outfits: 4 };
+    const ops = [];
+    for (const d of m.docs) {
+      if (!d || !isStr(d.path) || !IMPORT_PATH.test(d.path) || seen.has(d.path) || !d.data || typeof d.data !== 'object' || Array.isArray(d.data)) return bad();
+      seen.add(d.path); ops.push({ kind: 'set', path: d.path, data: d.data });
+      const col = d.path.split('/')[0]; if (counts[col] != null) counts[col]++;
+    }
+    if (!m.photos.every((id) => isStr(id) && PHOTO_ID.test(id))) return bad();
+    ops.sort((a, b) => order[a.path.split('/')[0]] - order[b.path.split('/')[0]]);
+    const photoIds = uniq(m.photos); counts.photos = photoIds.length;
+    return { ops, photoIds, counts, exportedAt: typeof m.exportedAt === 'number' ? m.exportedAt : 0, missing: arr(m.missingPhotos).filter((id) => isStr(id)) };
+  }
+
   // ---------------------------------------------------------------- generateCandidates (C2, K4)
   const NODE_CAP = 2000;
   const OPTIONAL_P = {
@@ -2693,6 +2781,7 @@
     descendantCategoryIds, filterItems, itemBadges, renumberDrafts, uploadErrorCopy, assetUrl,
     buildPrompt, checkBatch, postProcess, hiddenSheetModel, resultState, errorCopy,
     rankSwaps, addBelt, addNeverPair, exportCloset, copyItem, quickAddDrafts, canStyle, collageOrder,
+    zipStore, unzipStore, crc32, exportForWeb, planWebImport, photoIdsOf,
     geocodeUrl, parseGeocode, weatherRequest, summarizeWeather, weatherErrorCopy,
     sizeByBrand, sizeHint, dayLabels, buildWeekPrompt, parseWeek, buildTripPrompt, parseTrip, tripLimits,
     planWear, planUnwear, wearStats, isFavourite, repeatInfo, lastWorn, unwornAudit, gapAudit, buildPurchasePrompt, parsePurchaseReply, purchaseErrorCopy,

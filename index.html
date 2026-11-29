@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F3F7F7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Closet"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="build" content="202611290410"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F3F7F7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Closet"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="build" content="202611290438"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Closet Stylist</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
 <style>
@@ -201,6 +201,8 @@ hr{border:0;border-top:1px solid var(--hair);margin:0}
     if (hs === 'audit') return { name: 'audit' };
     if (hs === 'insights') return { name: 'insights' };
     if (hs === 'week') return { name: 'week' };
+    if (hs === 'export') return { name: 'export' };
+    if (hs === 'bring') return { name: 'bring' };
     if (hs === 'trip') return { name: 'trip' };
     if (hs === 'check') return { name: 'check' };
     if (hs === 'add-link') return { name: 'add-link' };
@@ -373,7 +375,8 @@ hr{border:0;border-top:1px solid var(--hair);margin:0}
     var remaining = App.wardrobe && status.allLive ? importPlan().items.length : 0;   // I2: entry points while pieces are not imported yet
     var kids = [h('div', { class: 'row between' }, h('h1', null, 'Closet'),
       h('div', { class: 'row' }, h('a', { class: 'btn', href: '#quick-add' }, 'Quick add'), h('a', { class: 'btn secondary', href: '#new' }, 'Add piece'),
-        h('a', { class: 'btn secondary', href: '#add-link' }, 'Add by link'), h('a', { class: 'btn secondary', href: '#audit' }, 'Audit'), h('a', { class: 'btn secondary', href: '#insights' }, 'Insights'), h('a', { class: 'btn secondary', href: '#check' }, 'Check a piece'),
+        h('a', { class: 'btn secondary', href: '#add-link' }, 'Add by link'), h('a', { class: 'btn secondary', href: '#audit' }, 'Audit'), h('a', { class: 'btn secondary', href: '#insights' }, 'Insights'),
+        window.ClosetPlatform ? h('a', { class: 'btn secondary', href: '#bring' }, 'Import export file') : h('a', { class: 'btn secondary', href: '#export' }, 'Export to web app'), h('a', { class: 'btn secondary', href: '#check' }, 'Check a piece'),
         remaining && closet.items.length ? h('a', { class: 'btn secondary', href: '#import' }, 'Import from Atricent (' + remaining + ' left)') : null))];
     if (App.slow) kids.push(h('div', { class: 'notice' }, h('p', null, 'Still loading your closet. Check your connection.'), h('button', { type: 'button', onclick: subscribe }, 'Retry')));
     else if (!status.allLive) kids.push(h('p', { class: 'status' }, 'Showing saved data while connecting…'));
@@ -1318,6 +1321,106 @@ hr{border:0;border-top:1px solid var(--hair);margin:0}
     return { announce: 'Pack a trip', node: planShell('Pack a trip', kids) };
   }
 
+  // ---- Moving the closet to the web app: the Claude artifact makes one zip, the web app reads it ------------------------------------------------------
+  function expState() { if (!UI.exp) UI.exp = { phase: 'idle', done: 0, total: 0, missing: 0, error: '' }; return UI.exp; }
+  async function runExport() {
+    var E = expState(); if (E.phase === 'working') return;
+    var dl = await window.claude.use('downloads').catch(function () { return null; });
+    if (!dl) { E.phase = 'error'; E.error = 'Saving files is not available here. Open the artifact in claude.ai on a computer.'; render(); return; }
+    var ex = R.exportForWeb(closetNow());
+    E.phase = 'working'; E.done = 0; E.missing = 0; E.error = ''; E.total = ex.photoIds.length; render();
+    var entries = [], missing = [], next = 0;
+    async function worker() {
+      while (next < ex.photoIds.length) {
+        var id = ex.photoIds[next++];
+        try { var r = await fetch(R.assetUrl(id)); if (!r.ok) throw new Error('missing'); entries.push({ name: 'photos/' + id, data: new Uint8Array(await r.arrayBuffer()) }); }
+        catch (e) { missing.push(id); }
+        E.done++; if (E.done % 8 === 0) render();
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    ex.manifest.missingPhotos = missing; E.missing = missing.length;
+    entries.unshift({ name: 'closet.json', data: new TextEncoder().encode(JSON.stringify(ex.manifest)) });
+    try {
+      await dl.save({ filename: 'closet-export-' + new Date().toISOString().slice(0, 10) + '.zip', data: new Blob([R.zipStore(entries)]) });
+      E.phase = 'done';
+    } catch (e) {
+      var code = e && e.code;
+      E.phase = code === 'declined' ? 'idle' : 'error';
+      E.error = code === 'declined' ? '' : "Couldn't save the file" + (code === 'host_unavailable' ? ' on this device. Open the artifact on a computer.' : '. Try again.');
+    }
+    render();
+  }
+  function exportView(closet) {
+    var E = expState(), ex = R.exportForWeb(closet), busy = E.phase === 'working';
+    var kids = [h('div', { class: 'row between' }, h('h1', null, 'Export to web app'), h('a', { class: 'btn secondary', href: '#closet' }, 'Back to closet')),
+      h('p', { class: 'muted' }, 'Makes one file with your whole closet: ' + closet.items.length + ' pieces, ' + closet.categories.length + ' categories, ' + closet.sets.length + ' sets, ' + closet.outfits.length +
+        ' saved outfits and ' + ex.photoIds.length + ' photos. In the web app, open Closet and choose Import export file. Nothing is changed or deleted here.')];
+    if (busy) kids.push(h('div', { class: 'notice', role: 'status' }, h('p', null, 'Collecting photos: ' + E.done + ' of ' + E.total + '…')));
+    else kids.push(h('div', { class: 'row' }, h('button', { type: 'button', id: 'ex-go', onclick: runExport }, E.phase === 'done' ? 'Export again' : 'Make the export file')));
+    if (E.phase === 'done') kids.push(h('p', { class: 'status', role: 'status' }, 'Saved.' + (E.missing ? ' ' + E.missing + ' photos could not be read and are left out.' : '')));
+    if (E.error) kids.push(errorLine(E.error));
+    return { announce: 'Export to web app', node: h('div', { class: 'stack' }, kids) };
+  }
+  function bringState() { if (!UI.bring) UI.bring = { phase: 'idle', plan: null, files: null, done: 0, total: 0, failed: [], error: '' }; return UI.bring; }
+  async function readBring(file) {
+    var B = bringState(); B.error = ''; B.plan = null; B.files = null; B.phase = 'reading'; render();
+    try {
+      var entries = R.unzipStore(new Uint8Array(await file.arrayBuffer()));
+      var man = entries.filter(function (e) { return e.name === 'closet.json'; })[0];
+      if (!man) throw new Error('no_manifest');
+      var plan = R.planWebImport(JSON.parse(new TextDecoder().decode(man.data)));
+      if (plan.blocked) throw new Error('blocked');
+      var files = {}; entries.forEach(function (e) { if (e.name.indexOf('photos/') === 0) files[e.name.slice(7)] = e.data; });
+      B.plan = plan; B.files = files; B.phase = 'ready';
+    } catch (e) {
+      B.phase = 'idle';
+      B.error = e && e.message === 'unsupported_zip' ? 'This zip was repacked and compressed. Use the file exactly as it was saved.' : "That file isn't a closet export, or it is damaged. Make a new export and try again.";
+    }
+    render();
+  }
+  async function runBring() {
+    var B = bringState(), P = window.ClosetPlatform;
+    if (!B.plan || B.phase === 'working' || !P) return;
+    B.phase = 'working'; B.failed = []; B.error = ''; B.done = 0; B.total = B.plan.photoIds.length; render();
+    var ids = B.plan.photoIds.slice(), next = 0;
+    async function worker() {
+      while (next < ids.length) {
+        var id = ids[next++];
+        try {
+          if (await P.hasPhoto(id)) { /* an earlier run already uploaded it */ }
+          else if (B.files[id]) await P.putPhoto(id, new Blob([B.files[id]]));
+          else B.failed.push(id);   // listed in the export but not in the zip (it could not be read there)
+        } catch (e) { B.failed.push(id); }
+        B.done++; if (B.done % 5 === 0) render();
+      }
+    }
+    await Promise.all([worker(), worker(), worker()]);
+    try { await runOps(B.plan.ops); B.phase = 'done'; } catch (e) { B.phase = 'ready'; B.error = "Couldn't write the closet. Check your connection and try again."; }
+    render();
+  }
+  function bringView(closet) {
+    var B = bringState(), busy = B.phase === 'working' || B.phase === 'reading', c = B.plan && B.plan.counts;
+    var inp = h('input', { type: 'file', id: 'br-file', accept: '.zip,application/zip', class: 'sr', tabindex: '-1', onchange: function () { var f = inp.files && inp.files[0]; inp.value = ''; if (f) readBring(f); } });
+    var kids = [h('div', { class: 'row between' }, h('h1', null, 'Import export file'), h('a', { class: 'btn secondary', href: '#closet' }, 'Back to closet')),
+      h('p', { class: 'muted' }, 'In the Claude app, open your closet, tap Export to web app and save the file. Then choose it here to bring your closet into Dropbox.')];
+    if (!window.ClosetPlatform) { kids.push(h('p', { class: 'muted' }, 'This works in the web app.')); return { announce: 'Import export file', node: h('div', { class: 'stack' }, kids) }; }
+    kids.push(h('div', { class: 'row' }, inp, h('button', { type: 'button', class: B.plan ? 'secondary' : '', id: 'br-pick', disabled: busy, onclick: function () { inp.click(); } }, B.plan ? 'Choose another file' : 'Choose the export file')));
+    if (B.phase === 'reading') kids.push(h('p', { class: 'status', role: 'status' }, 'Reading the file…'));
+    if (c && B.phase !== 'done') {
+      kids.push(h('div', { class: 'stack', 'aria-live': 'polite' },
+        h('p', null, 'Found ' + c.items + ' pieces, ' + c.categories + ' categories, ' + c.sets + ' sets, ' + c.outfits + ' saved outfits and ' + c.photos + ' photos' + (B.plan.exportedAt ? ', exported ' + new Date(B.plan.exportedAt).toLocaleDateString() : '') + '.'),
+        closet.items.length ? h('p', { class: 'status' }, 'This web closet already has ' + closet.items.length + ' pieces. Pieces with the same id are replaced, the rest are kept.') : null,
+        B.plan.missing.length ? h('p', { class: 'status' }, B.plan.missing.length + ' photos could not be read when the file was made and will be missing.') : null));
+      if (B.phase === 'working') kids.push(h('div', { class: 'notice', role: 'status' }, h('p', null, 'Uploading photos to Dropbox: ' + B.done + ' of ' + B.total + '…')));
+      else kids.push(h('div', { class: 'row' }, h('button', { type: 'button', id: 'br-go', onclick: runBring }, 'Import into Dropbox')));
+    }
+    if (B.phase === 'done') kids.push(h('div', { class: 'stack', role: 'status' }, h('p', null, 'Done. Your closet is imported and saving to Dropbox.' + (B.failed.length ? ' ' + B.failed.length + ' photos could not be uploaded; run the import again to retry them.' : '')),
+      h('a', { class: 'btn', href: '#closet' }, 'Open the closet')));
+    if (B.error) kids.push(errorLine(B.error));
+    return { announce: 'Import export file', node: h('div', { class: 'stack' }, kids) };
+  }
+
   // ---- sheets ----------------------------------------------------------------------------------------------------------------------
   function closeSheet() { UI.sheet = null; UI.focusId = UI.openerId || ''; render(); }
   function sheetShell(title, kids) {
@@ -1728,6 +1831,8 @@ hr{border:0;border-top:1px solid var(--hair);margin:0}
     if (r.name === 'audit') return auditView(closet);
     if (r.name === 'insights') return insightsView(closet);
     if (r.name === 'week') return weekView(closet);
+    if (r.name === 'export') return exportView(closet);
+    if (r.name === 'bring') return bringView(closet);
     if (r.name === 'trip') return tripView(closet);
     if (r.name === 'check') return checkView(closet);
     if (r.name === 'add-link') return addLinkView(closet);

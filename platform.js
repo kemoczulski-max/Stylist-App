@@ -318,6 +318,21 @@
     },
   };
 
+  // Import from an export file: upload a photo under its original id (the documents already point at it). Retries when Dropbox says slow down.
+  async function putPhoto(id, blob) {
+    var buf = await blob.arrayBuffer(), type = blob.type || sniff(buf);
+    await cache.put('blobs', id, { buf: buf, type: type });
+    for (var attempt = 0; attempt < 6; attempt++) {
+      var r; try { r = await fileUpload('/photos/' + id, blob, 'overwrite'); } catch (e) { cache.del('blobs', id); throw netError(e); }
+      if (r.ok) return;
+      var j = await r.json().catch(function () { return {}; });
+      if (r.status === 429 || /too_many_write_operations|rate_limit/.test(j.error_summary || '')) { await new Promise(function (res) { setTimeout(res, 800 * (attempt + 1)); }); continue; }
+      cache.del('blobs', id); throw err('unavailable', { status: r.status, detail: j.error_summary });
+    }
+    cache.del('blobs', id); throw err('unavailable', { detail: 'rate limited' });
+  }
+  function hasPhoto(id) { return cache.get('blobs', id).then(function (c) { return !!(c && c.buf); }); }   // on this device means it was uploaded or downloaded
+
   // The page asks the rules library for an address per photo. A photo already on this device gets its blob: address at once; any other gets a
   // placeholder that is swapped for the photo as soon as it arrives (only for images near the screen), so a first open does not fetch 236 files.
   var PH = 'about:blank#';
@@ -373,7 +388,7 @@
       return Promise.resolve(null);   // sample and mcp: not in the web app yet
     },
   };
-  window.ClosetPlatform = { hookRules: hookRules, status: function () { return { remoteLoaded: st.remoteLoaded, pending: st.pending, rev: st.rev, docs: docs.size, offline: st.offline }; }, disconnect: function () { ls.del('dbx-tokens'); location.reload(); } };
+  window.ClosetPlatform = { putPhoto: putPhoto, hasPhoto: hasPhoto, hookRules: hookRules, status: function () { return { remoteLoaded: st.remoteLoaded, pending: st.pending, rev: st.rev, docs: docs.size, offline: st.offline }; }, disconnect: function () { ls.del('dbx-tokens'); location.reload(); } };
   hookRules();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* the app works without it */ });
 })();
