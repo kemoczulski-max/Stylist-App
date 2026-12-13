@@ -380,11 +380,22 @@
     window.addEventListener('online', refresh);
     setInterval(refresh, 45000);
   }
+  // Export to the Claude app: the browser saves the file (Downloads on a computer, Files on an iPhone).
+  var downloadsNs = {
+    save: function (o) {
+      var u = URL.createObjectURL(o.data), a = document.createElement('a');
+      a.href = u; a.download = o.filename || 'closet-export.zip'; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      return Promise.resolve({ saved: true });
+    },
+  };
   var perms = { state: function () { return Promise.resolve({}); }, request: function () { return Promise.resolve({}); }, manage: function () { return Promise.reject(err('unavailable')); } };
   window.claude = {
     use: function (name) {
       if (name === 'db' || name === 'user' || name === 'assets') return connectedPromise.then(function () { start(); return name === 'db' ? dbNs : name === 'user' ? userNs : assetsNs; });
       if (name === 'permissions') return Promise.resolve(perms);
+      if (name === 'downloads') return Promise.resolve(downloadsNs);
       return Promise.resolve(null);   // sample and mcp: not in the web app yet
     },
   };

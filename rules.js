@@ -1688,6 +1688,25 @@
     const photoIds = uniq(m.photos); counts.photos = photoIds.length;
     return { ops, photoIds, counts, exportedAt: typeof m.exportedAt === 'number' ? m.exportedAt : 0, missing: arr(m.missingPhotos).filter((id) => isStr(id)) };
   }
+  // Back into the artifact: a photo the artifact already has keeps its id; any other is uploaded and gets a new id, so the pieces are pointed at it.
+  function remapPhotoOps(ops, map) {
+    const m = map || {};
+    const to = (id) => (isStr(id) && Object.prototype.hasOwnProperty.call(m, id) ? m[id] : id);
+    return arr(ops).map((op) => {
+      if (!op || op.kind !== 'set' || !/^items\//.test(op.path) || !op.data || !Array.isArray(op.data.photos)) return op;
+      const photos = op.data.photos.map((p) => (p && typeof p === 'object' ? { ...p, full: to(p.full), thumb: to(p.thumb) } : p));
+      return { ...op, data: { ...op.data, photos } };
+    });
+  }
+  // What this closet has that the file does not. Deleting it (after the file's set ops) makes this closet match the file. meta is never deleted.
+  function mirrorDeletes(plan, closet) {
+    const raw = rawOf(closet); const inFile = new Set(arr(plan && plan.ops).map((o) => o && o.path));
+    const counts = { categories: 0, items: 0, sets: 0, outfits: 0 }; const ops = [];
+    for (const col of ['outfits', 'sets', 'items', 'categories']) {
+      for (const d of arr(raw[col])) if (d && isStr(d.id) && !inFile.has(col + '/' + d.id)) { ops.push({ kind: 'delete', path: col + '/' + d.id }); counts[col]++; }
+    }
+    return { ops, counts };
+  }
 
   // ---------------------------------------------------------------- generateCandidates (C2, K4)
   const NODE_CAP = 2000;
@@ -2781,7 +2800,7 @@
     descendantCategoryIds, filterItems, itemBadges, renumberDrafts, uploadErrorCopy, assetUrl,
     buildPrompt, checkBatch, postProcess, hiddenSheetModel, resultState, errorCopy,
     rankSwaps, addBelt, addNeverPair, exportCloset, copyItem, quickAddDrafts, canStyle, collageOrder,
-    zipStore, unzipStore, crc32, exportForWeb, planWebImport, photoIdsOf,
+    zipStore, unzipStore, crc32, exportForWeb, planWebImport, photoIdsOf, remapPhotoOps, mirrorDeletes,
     geocodeUrl, parseGeocode, weatherRequest, summarizeWeather, weatherErrorCopy,
     sizeByBrand, sizeHint, dayLabels, buildWeekPrompt, parseWeek, buildTripPrompt, parseTrip, tripLimits,
     planWear, planUnwear, wearStats, isFavourite, repeatInfo, lastWorn, unwornAudit, gapAudit, buildPurchasePrompt, parsePurchaseReply, purchaseErrorCopy,
